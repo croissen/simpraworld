@@ -2,10 +2,11 @@
 //  - 네이티브(안드/iOS): WebView는 <a download> blob 저장이 안 됨 → 임시파일로 쓰고
 //    시스템 공유 시트(사진/파일에 저장·다른 앱 공유)를 띄운다.
 //  - 웹/PC: 이 함수는 false를 반환 → 호출부가 기존 <a download> 폴백을 쓴다.
-import { Capacitor } from '@capacitor/core'
-import { Share } from '@capacitor/share'
+import { Capacitor, registerPlugin } from '@capacitor/core'
 import { Filesystem, Directory } from '@capacitor/filesystem'
 import { Media } from '@capacitor-community/media'
+
+const FileShare = registerPlugin<{ share(o: { path: string; mime: string; title: string }): Promise<void> }>('FileShare')
 
 // Blob → data URL("data:...;base64,...")
 function blobToDataUrl(blob: Blob): Promise<string> {
@@ -30,15 +31,9 @@ export async function shareFileNative(blob: Blob, filename: string): Promise<boo
   if (!Capacitor.isNativePlatform()) return false
   const safe = filename.replace(/[/\\?%*:|"<>]/g, '_') // 파일경로 안전화
   const base64 = await blobToBase64(blob)
-  const written = await Filesystem.writeFile({ path: safe, data: base64, directory: Directory.Cache })
-  const uri = written.uri || (await Filesystem.getUri({ path: safe, directory: Directory.Cache })).uri
-  try {
-    await Share.share({ title: filename, url: uri, files: [uri] })
-  } catch (e) {
-    // 사용자가 공유 시트를 닫으면(취소) 예외가 나는데 이는 정상 → 그 외만 다시 던짐.
-    const msg = (e as { message?: string }).message ?? ''
-    if (!/cancel|abort|dismiss/i.test(msg)) throw e
-  }
+  await Filesystem.writeFile({ path: safe, data: base64, directory: Directory.Cache })
+  // MIME 명시 공유(MainActivity의 FileSharePlugin). 시트가 뜨면 바로 resolve → 취소 여부는 알 수 없음.
+  await FileShare.share({ path: safe, mime: blob.type || 'application/octet-stream', title: filename })
   return true
 }
 

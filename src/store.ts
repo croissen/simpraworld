@@ -2430,39 +2430,60 @@ export function addComponentDoc(name: string, cdoc: SimpraWorldDoc): ComponentDe
 }
 
 /** 미니 문서를 특정 공간 (ox,oy) 위치에 복제 삽입(id 전부 remap). 루트 placement를 선택. */
-function placeDoc(incoming: SimpraWorldDoc, space: string | null, dx: number, dy: number) {
+/**
+ * 외부 문서를 현재 문서에 합침(가져오기·컴포넌트 붙이기 공용). id는 전부 새로 발급(remap).
+ * 배치는 원본 필드 통째 유지(모바일 좌표 mx/my·보관·그룹·관절 등) — 루트만 space로 옮기고 (dx,dy) 평행이동.
+ * 반환: 새 루트 배치 id들.
+ */
+function mergeDoc(incoming: SimpraWorldDoc, space: string | null, dx: number, dy: number): string[] {
   const idMap = new Map<string, string>()
   const remap = (old: string) => {
     if (!idMap.has(old)) idMap.set(old, uid('i'))
     return idMap.get(old)!
   }
+  const opt = (v?: string) => (v ? remap(v) : undefined)
   for (const a of incoming.assets) doc.assets.push({ ...a, id: remap(a.id) })
-  for (const n of incoming.nodes) {
-    doc.nodes.push({ ...n, id: remap(n.id), assetId: n.assetId ? remap(n.assetId) : undefined })
-  }
+  for (const n of incoming.nodes) doc.nodes.push({ ...n, id: remap(n.id), assetId: opt(n.assetId) })
   const rootPids: string[] = []
   for (const p of incoming.placements) {
-    const isRoot = p.space === null // 루트(=붙여넣을 항목)는 현재 공간으로, (dx,dy)만큼 평행이동
+    const isRoot = p.space === null
     const np: Placement = {
+      ...p,
       id: remap(p.id),
       nodeId: remap(p.nodeId),
       space: isRoot ? space : remap(p.space!),
-      x: isRoot ? p.x + dx : p.x,
-      y: isRoot ? p.y + dy : p.y,
-      locked: p.locked, // 위치잠금 유지
-      groupId: p.groupId ? remap(p.groupId) : undefined, // 일반 그룹 유지(새 id로 remap)
-      uniqueGroupId: p.uniqueGroupId ? remap(p.uniqueGroupId) : undefined, // 유니크 그룹 유지
-      spineParent: p.spineParent ? remap(p.spineParent) : undefined, // 관절 부모 유지
-      spineJX: p.spineJX,
-      spineJY: p.spineJY,
+      groupId: opt(p.groupId),
+      uniqueGroupId: opt(p.uniqueGroupId),
+      spineParent: opt(p.spineParent),
+    }
+    if (isRoot) {
+      np.x += dx
+      np.y += dy
+      if (np.mx !== undefined) np.mx += dx
+      if (np.my !== undefined) np.my += dy
+      rootPids.push(np.id)
     }
     doc.placements.push(np)
-    if (isRoot) rootPids.push(np.id)
   }
   for (const e of incoming.edges) {
     doc.edges.push({ id: uid('e'), from: remap(e.from), to: remap(e.to), color: e.color, bold: e.bold })
   }
-  selection = new Set(rootPids) // 붙여넣은 항목 전체 선택
+  // 필기: 루트 공간 획은 현재 공간으로 옮기며 평행이동, 하위 폴더 획은 그 폴더(새 id)에.
+  for (const st of incoming.strokes ?? []) {
+    const isRoot = st.space === null
+    const list = (doc.strokes ??= [])
+    list.push({
+      ...st,
+      id: uid('s'),
+      space: isRoot ? space : remap(st.space!),
+      pts: isRoot ? st.pts.map((v, i) => v + (i % 2 ? dy : dx)) : st.pts.slice(),
+    })
+  }
+  return rootPids
+}
+
+function placeDoc(incoming: SimpraWorldDoc, space: string | null, dx: number, dy: number) {
+  selection = new Set(mergeDoc(incoming, space, dx, dy)) // 붙여넣은 항목 전체 선택
   changed()
 }
 
@@ -2656,20 +2677,11 @@ export function replaceWorld(incoming: SimpraWorldDoc) {
 export function importWorld(incoming: SimpraWorldDoc, at?: { x: number; y: number }) {
   const space = getCurrentSpace() // 현재 들어와 있는 공간에 가져옴(루트 아님)
   migrateEdgesToPlacements(incoming) // 구버전(node 기준) .spu도 placement 기준으로 변환 후 가져옴
-  const idMap = new Map<string, string>()
-  const remap = (old: string) => {
-    if (!idMap.has(old)) idMap.set(old, uid('i'))
-    return idMap.get(old)!
-  }
   // 전체 export 파일이 유니버스명을 담고 있고, 현재가 아직 기본값이면 복원(캐시 날아간 뒤 복구용)
   if (incoming.universeName && (!doc.universeName || doc.universeName === 'My Universe')) {
     doc.universeName = incoming.universeName
   }
   if (incoming.components) for (const c of incoming.components) doc.components.push(c)
-  for (const a of incoming.assets) doc.assets.push({ ...a, id: remap(a.id) })
-  for (const n of incoming.nodes) {
-    doc.nodes.push({ ...n, id: remap(n.id), assetId: n.assetId ? remap(n.assetId) : undefined })
-  }
   // 현재 공간에 이미 있는 이름들(이름 충돌 시 "(1)")
   const rootNames = new Set<string>()
   for (const p of doc.placements) {
@@ -2682,34 +2694,16 @@ export function importWorld(incoming: SimpraWorldDoc, at?: { x: number; y: numbe
   const importRoots = incoming.placements.filter((p) => p.space === null)
   const base = at ?? { x: camera.x, y: camera.y }
   const { dx, dy } = findFreeOffset(space, importRoots, base.x, base.y)
-  const newRootPids: string[] = []
-  for (const p of incoming.placements) {
-    const newNodeId = remap(p.nodeId)
-    const isRoot = p.space === null
-    if (isRoot) {
-      const node = doc.nodes.find((n) => n.id === newNodeId)
-      if (node) {
-        if (rootNames.has(node.name)) {
-          let i = 1
-          while (rootNames.has(`${node.name}(${i})`)) i++
-          node.name = `${node.name}(${i})`
-        }
-        rootNames.add(node.name)
-      }
+  const newRootPids = mergeDoc(incoming, space, dx, dy)
+  for (const pid of newRootPids) {
+    const node = getNode(getPlacement(pid)!.nodeId)
+    if (!node) continue
+    if (rootNames.has(node.name)) {
+      let i = 1
+      while (rootNames.has(`${node.name}(${i})`)) i++
+      node.name = `${node.name}(${i})`
     }
-    const newPid = remap(p.id)
-    doc.placements.push({
-      id: newPid,
-      nodeId: newNodeId,
-      space: isRoot ? space : remap(p.space!), // 루트 항목은 현재 공간으로
-      x: isRoot ? p.x + dx : p.x,
-      y: isRoot ? p.y + dy : p.y,
-      locked: p.locked, // 위치잠금 유지
-    })
-    if (isRoot) newRootPids.push(newPid)
-  }
-  for (const e of incoming.edges) {
-    doc.edges.push({ id: uid('e'), from: remap(e.from), to: remap(e.to), color: e.color, bold: e.bold })
+    rootNames.add(node.name)
   }
   // 현재 공간에 머무름(루트로 안 나감). 붙여넣은 것처럼 전부 선택 → 바로 이동 가능.
   selection = new Set(newRootPids)

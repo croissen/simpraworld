@@ -8,6 +8,7 @@
     "build": "vite build",
     "build:app": "node scripts/build-app.mjs",
     "app:sync": "node scripts/build-app.mjs && cap sync android",
+    "apk": "node scripts/build-apk.mjs",
     "preview": "vite preview",
     "deploy": "node scripts/deploy.mjs"
   },

@@ -742,6 +742,8 @@ export default function NoteEditor({ nodeId }: { nodeId: string }) {
   }
   const inkMove = (e: React.PointerEvent) => {
     if (!penMode || !drawRef.current) return
+    // S펜 up 유실 대비: 눌림 없는(호버) 펜 move = 이미 뗀 것 → 획 확정.
+    if (e.pointerType === 'pen' && e.buttons === 0 && pointers.current.has(e.pointerId)) return inkUp(e)
     // 팜 리젝션: 펜 필기 중 무시 대상(다른 손가락)의 move는 획을 오염시키지 않게 무시.
     if (noteInkIsPen.current && e.pointerType === 'touch' && e.pointerId !== notePenId.current) return
     if (pointers.current.has(e.pointerId)) pointers.current.set(e.pointerId, localXY(e))
@@ -1125,7 +1127,10 @@ export default function NoteEditor({ nodeId }: { nodeId: string }) {
       setCapturing(false)
       setShareMode(null)
       setShareFull(false)
-      if (!blob) return
+      if (!blob) {
+        alert('Image capture failed')
+        return
+      }
       const fn = imgFilename()
       if (mode === 'gallery') {
         // 앱: 갤러리(사진)에 바로 저장. 웹/PC: <a download>.
@@ -1146,7 +1151,7 @@ export default function NoteEditor({ nodeId }: { nodeId: string }) {
           try {
             await shareFileNative(blob, fn)
           } catch (e) {
-            console.warn('share failed', e)
+            alert('Share failed: ' + ((e as Error).message || ''))
           }
         } else {
           downloadImage(blob, fn)

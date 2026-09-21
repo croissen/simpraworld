@@ -129,9 +129,9 @@ export async function saveUniverse(): Promise<string> {
   }
   // 모바일: 덮어쓰기 불가 → 기억된 파일명이 있으면 같은 이름으로 다시 다운로드
   if (!supportsFileSave() && fileName) {
-    downloadBlob(await makeBlob(), fileName)
-    flashSaved()
-    return `${fileName} (다운로드 폴더)`
+    const where = await downloadBlob(await makeBlob(), fileName)
+    if (where) flashSaved()
+    return where
   }
   return saveUniverseAs()
 }
@@ -145,10 +145,11 @@ export async function saveUniverseAs(): Promise<string> {
   const name = suggestedName()
   // 모바일/사파리: 다운로드 + 파일명 기억(다음 Save가 같은 이름으로)
   if (!supportsFileSave()) {
-    downloadBlob(await makeBlob(), name)
+    const where = await downloadBlob(await makeBlob(), name)
+    if (!where) return ''
     setFileName(name)
     flashSaved()
-    return `${name} (다운로드 폴더)`
+    return where
   }
   // PC: 다른 이름으로 저장 다이얼로그
   const h = await pickSaveHandle(name)
@@ -191,7 +192,7 @@ export async function exportSelectionOrSpace(): Promise<string> {
 export async function saveUniverseNamed(rawName: string): Promise<string> {
   let name = rawName.trim() || getUniverseName().trim() || 'My Universe'
   if (!/\.spu$/i.test(name)) name += '.spu'
-  downloadBlob(await makeBlob(), name)
+  if (!(await downloadBlob(await makeBlob(), name))) return ''
   setFileName(name)
   flashSaved()
   return name

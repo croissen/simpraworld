@@ -5,7 +5,7 @@ import JSZip from 'jszip'
 import { get, set, del } from 'idb-keyval'
 import { Capacitor } from '@capacitor/core'
 import { FilePicker } from '@capawesome/capacitor-file-picker'
-import { saveToDownloads, shareFileNative } from './nativeShare'
+import { shareFileNative } from './nativeShare'
 import { emptyDoc } from './types'
 import type { SimpraWorldDoc } from './types'
 
@@ -73,10 +73,11 @@ export async function importSpu(file: File | Blob): Promise<SimpraWorldDoc> {
  */
 export async function saveSpu(suggestedName: string, makeBlob: () => Promise<Blob>): Promise<string> {
   const w = window as unknown as { showSaveFilePicker?: (o: unknown) => Promise<any> }
-  if (w.showSaveFilePicker) {
+  if (supportsFileSave()) { // 앱(WebView)은 picker가 노출돼도 실제론 안 됨 → 공유 시트 폴백
+
     let handle: any = null
     try {
-      handle = await w.showSaveFilePicker({
+      handle = await w.showSaveFilePicker!({
         suggestedName,
         types: [{ description: 'SimpraWorld file', accept: { 'application/octet-stream': ['.spu'] } }],
       })
@@ -92,27 +93,21 @@ export async function saveSpu(suggestedName: string, makeBlob: () => Promise<Blo
       return handle.name as string
     }
   }
-  downloadBlob(await makeBlob(), suggestedName)
-  return `${suggestedName} (다운로드 폴더)`
+  return downloadBlob(await makeBlob(), suggestedName)
 }
 
-export async function downloadBlob(blob: Blob, filename: string) {
-  // 네이티브(앱): WebView가 <a download>를 못 함 + .spu는 공유 시트가 불안정 →
-  // 기기 Documents 폴더에 직접 저장하고 위치를 알린다(파일앱에서 찾고 재-Import 가능).
+/** 반환: 저장 위치 안내 문자열('' = 실패). */
+export async function downloadBlob(blob: Blob, filename: string): Promise<string> {
+  // 네이티브(앱): 안드11+(현재 targetSdk 36)에선 WRITE_EXTERNAL_STORAGE·Download 직접쓰기가
+  // 완전히 막혀 있다(requestLegacyExternalStorage 무효). → 시스템 '공유 시트'로 저장한다:
+  // 사용자가 파일앱/다운로드/드라이브 등 위치를 직접 골라 저장 → 가장 안정적이고 재-Import도 쉬움.
   if (Capacitor.isNativePlatform()) {
-    // 앱: 다운로드 폴더의 spu 하위폴더(Download/spu/)에 직접 저장.
     try {
-      const where = await saveToDownloads(blob, filename)
-      alert(`Saved to ${where}`)
+      return (await shareFileNative(blob, filename)) ? filename : ''
     } catch (e) {
-      // 안드11+ 스코프드 스토리지 등으로 Download 직접 쓰기가 막히면 → 공유 시트로 저장(Files/드라이브 등)
-      try {
-        await shareFileNative(blob, filename)
-      } catch {
-        alert('Save failed: ' + ((e as Error)?.message || 'unknown error'))
-      }
+      alert('Save failed: ' + ((e as Error)?.message || 'unknown error'))
+      return ''
     }
-    return
   }
   const url = URL.createObjectURL(blob)
   const a = document.createElement('a')
@@ -122,6 +117,7 @@ export async function downloadBlob(blob: Blob, filename: string) {
   a.click()
   a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 2000)
+  return `${filename} (다운로드 폴더)`
 }
 
 // ── "현재 파일"(Save 대상) 파일 핸들 다루기 ─────────────────────────

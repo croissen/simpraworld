@@ -2082,6 +2082,8 @@ export default function InfiniteCanvas() {
 
     function onMove(e: PointerEvent) {
       if (!pointers.has(e.pointerId)) return
+      // S펜 up 유실 대비: 필기 중인데 펜이 안 눌린(호버) move가 오면 = 이미 뗀 것 → 획 확정.
+      if (mode === 'ink' && e.pointerType === 'pen' && e.buttons === 0) return onUp(e)
       const p = localPos(e)
       pointers.set(e.pointerId, p)
 

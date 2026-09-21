@@ -14,6 +14,7 @@ public class MainActivity extends BridgeActivity {
   // sticky: 가장자리 스와이프하면 바가 잠깐 나왔다 다시 사라짐.
   @Override
   public void onCreate(Bundle savedInstanceState) {
+    registerPlugin(FileSharePlugin.class); // .spu 공유(MIME 명시)
     super.onCreate(savedInstanceState);
     hideSystemBars();
   }

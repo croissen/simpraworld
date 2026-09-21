@@ -8,6 +8,7 @@ import {
   duplicateSelection,
   duplicateSelectionBound,
   flipSelection,
+  getAsset,
   getContextMenu,
   getNode,
   groupSelection,
@@ -26,6 +27,8 @@ import {
 import { exportSelectionOrSpace } from '../currentFile'
 import { fileToImage } from '../image'
 import { importSpu, pickSpuFile } from '../spu'
+import { saveImageToGallery } from '../nativeShare'
+import { Capacitor } from '@capacitor/core'
 import { useIsTouch } from '../useIsMobile'
 import { useOverlay } from '../overlays'
 import * as S from './ContextMenu.styles'
@@ -88,6 +91,34 @@ export default function ContextMenu({
   const run = (fn: () => void) => () => {
     fn()
     closeContextMenu()
+  }
+
+  // 사진 노드의 보관 이미지를 기기에 저장(앱=갤러리, 웹=다운로드). 원본은 별도 보관 안 하므로 보관본(최대 2400px).
+  async function saveNodeImage() {
+    const a = node?.assetId ? getAsset(node.assetId) : undefined
+    const url = a?.original || a?.thumb // original은 있으면 우선, 없으면 보관 썸네일
+    if (!url) return
+    try {
+      const blob = await (await fetch(url)).blob()
+      const ext = (a?.mime?.split('/')[1] || 'png').replace('jpeg', 'jpg')
+      const base = (node?.name || 'photo').trim().replace(/[/\\?%*:|"<>]/g, '_') || 'photo'
+      const name = `${base}.${ext}`
+      if (Capacitor.isNativePlatform()) {
+        await saveImageToGallery(blob, name)
+        alert('Saved to gallery')
+      } else {
+        const u = URL.createObjectURL(blob)
+        const el = document.createElement('a')
+        el.href = u
+        el.download = name
+        document.body.appendChild(el)
+        el.click()
+        el.remove()
+        setTimeout(() => URL.revokeObjectURL(u), 2000)
+      }
+    } catch (e) {
+      alert('Save image failed: ' + ((e as Error).message || ''))
+    }
   }
 
   // 보일 항목 수로 대략적 높이 추정 → 화면 안에 안정적으로 (짧은 가로화면에선 최대높이로 캡되고 스크롤).
@@ -170,6 +201,11 @@ export default function ContextMenu({
             <S.Item onClick={run(() => flipSelection('y'))} title="Mirror up–down">
               ↕ Flip vertical
             </S.Item>
+            {node.type === 'photo' && (
+              <S.Item onClick={run(() => void saveNodeImage())} title="Save this image to your device (gallery / download)">
+                ⬇ Save image
+              </S.Item>
+            )}
           </>
         )}
 
