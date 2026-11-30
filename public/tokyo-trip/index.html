@@ -4050,8 +4050,19 @@ function shMeApply(d) {
 }
 setInterval(function () { if (shMePend && !shEditing()) { var d = shMePend; shMePend = null; shMeApply(d); } }, 1000);
 function shMeStart(root) {
-  shMeDoc = root.collection("u").doc(shSha("me:" + (SH.name || "") + ":" + (SH.pw || "")).slice(0, 24));
-  shMeDoc.get().then(function (d) {
+  var mid = shSha("me:" + (SH.name || "") + ":" + (SH.pw || "")).slice(0, 24), md = root.collection("u").doc(mid);
+  shMeDoc = null;
+  md.get().then(function (d) {
+    var own = localStorage.getItem("tk_me_acc");
+    if (own && own !== mid) {
+      var o = {}; try { o = JSON.parse((d.exists && d.data().v) || "{}"); } catch (e) {}
+      SH_ME.forEach(function (k) { if (o[k] != null) _lsSet.call(localStorage, k, o[k]); else localStorage.removeItem(k); });
+      _lsSet.call(localStorage, "tk_me_acc", mid); _lsSet.call(localStorage, "tk_me_init_" + shRK, "1");
+      _lsSet.call(localStorage, "tk_me_t", String(d.exists ? (d.data().t || Date.now()) : Date.now()));
+      location.reload(); return;
+    }
+    _lsSet.call(localStorage, "tk_me_acc", mid);
+    shMeDoc = md;
     var x = d.exists ? d.data() : null, lt = +(localStorage.getItem("tk_me_t") || 0), ik = "tk_me_init_" + shRK;
     if (x && x.by !== SH_DEV && !localStorage.getItem(ik)) {
       if (!confirm("먼저 연결된 '" + (SH.name || "") + "'님의 데이터로 연동하시겠습니까?")) {
