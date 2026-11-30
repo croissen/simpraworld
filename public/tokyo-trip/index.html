@@ -3822,6 +3822,7 @@ var FB_CFG = { apiKey: "AIzaSyA-9oW4gTjNnkYaQTzoj11ljim8S9d_RPc", authDomain: "t
 var SH = JSON.parse(localStorage.getItem("tk_share") || "{}");
 var SH_DEV = localStorage.getItem("tk_dev") || ("d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7));
 localStorage.setItem("tk_dev", SH_DEV);
+function shAcc() { return shSha("acc:" + (SH.name || "")).slice(0, 24); }
 var SH_KEYS = { tk_flt: "flt", tk_hotels: "hotels2" };
 var SH_LIST = { tips: "tk_tips3", places: "tk_places", exp: "tk_exp" }, SH_LK = { tk_tips3: "tips", tk_places: "places", tk_exp: "exp" };
 var SH_PRIV = /^(tk_memo3_[1-4]|tk_chk2|tk_chk_title)$/;
@@ -3926,7 +3927,7 @@ function shMPush(n) {
       if (!shOwn(n, it)) return;
       ids[it._i] = 1; if (del[it._i]) delete del[it._i];
       var j = shJ(it, n);
-      if (syn[it._i] !== j) { up[it._i] = { j: j, x: shXJ(it, n), t: now, by: SH_DEV }; syn[it._i] = j; cnt++; }
+      if (syn[it._i] !== j) { up[it._i] = { j: j, x: shXJ(it, n), t: now, by: SH_DEV, ac: shAcc() }; syn[it._i] = j; cnt++; }
     });
     Object.keys(syn).forEach(function (id) { if (!ids[id]) { del[id] = 1; delete syn[id]; if (n === "hotels") { up[id] = { del: true, j: "", t: now, by: SH_DEV }; cnt++; } } });
     shMapSave("syn2", n, syn); shMapSave("del", n, del);
@@ -3958,7 +3959,7 @@ function shMApply(n, items) {
         Object.keys(nv).forEach(function (k) { lo[k] = nv[k]; });
         syn[id] = r.j; changed = true;
       }
-    } else if (!(id in syn) && n === "tips") {
+    } else if (!(id in syn) && n === "tips" && r.ac !== shAcc()) {
       var ib = shMap("inb", n), full = r.x ? JSON.stringify(Object.assign(JSON.parse(r.j), JSON.parse(r.x))) : r.j;
       if (ib[id] !== full) { ib[id] = full; shMapSave("inb", n, ib); shInbDraw(); }
     } else if (!(id in syn)) {
@@ -3978,7 +3979,11 @@ function shMApply(n, items) {
 setInterval(function () { if (shEditing()) return; Object.keys(shPendM).forEach(function (n) { var v = shPendM[n]; delete shPendM[n]; shMApply(n, v); }); }, 1000);
 function shInbDraw() {
   var el = $("sh-inb"); if (!el) return;
-  var ib = shRK ? shMap("inb", "tips") : {}, ids = Object.keys(ib);
+  var ib = shRK ? shMap("inb", "tips") : {}, have = {};
+  (TIPS || []).forEach(function (t) { if (t && t._i) have[t._i] = 1; });
+  Object.keys(ib).forEach(function (id) { if (have[id]) delete ib[id]; });
+  if (shRK) shMapSave("inb", "tips", ib);
+  var ids = Object.keys(ib);
   $("sh-inbc").style.display = ids.length && shRoot ? "" : "none";
   el.innerHTML = ids.map(function (id) {
     var it = {}; try { it = JSON.parse(ib[id]); } catch (e) {}
@@ -4013,7 +4018,7 @@ function shPrivPush() {
     [1, 2, 3, 4].forEach(function (d) { o["m" + d] = localStorage.getItem("tk_memo3_" + d) || JSON.stringify(PLAN4[d] || []); });
     o.exp = localStorage.getItem("tk_exp") || "[]";
     o.name = SH.name || ""; o.t = Date.now();
-    shRoot.collection("p").doc(SH_DEV).set(o);
+    shRoot.collection("p").doc(shAcc()).set(o);
   }, 600);
 }
 var SH_TTL = 7 * 86400000, shTouched = 0;
@@ -4089,9 +4094,9 @@ function shStart(isNew) {
       shUnsub.push(root.collection("d").onSnapshot(function (s) {
         s.docChanges().forEach(function (c) { var d = c.doc.data(); if (d.by !== SH_DEV) shApply(c.doc.id, d.v); });
       }));
-      root.collection("m").doc(SH_DEV).set({ name: SH.name || "", t: Date.now() });
-      shUnsub.push(root.collection("m").onSnapshot(function (s) { shMembers = {}; s.forEach(function (d) { if (d.id !== SH_DEV) shMembers[d.id] = d.data(); }); shDraw(); }));
-      shUnsub.push(root.collection("r").where("to", "==", SH_DEV).onSnapshot(function (s) {
+      root.collection("m").doc(shAcc()).set({ name: SH.name || "", t: Date.now() });
+      shUnsub.push(root.collection("m").onSnapshot(function (s) { shMembers = {}; s.forEach(function (d) { if (d.id !== shAcc()) shMembers[d.id] = d.data(); }); shDraw(); }));
+      shUnsub.push(root.collection("r").where("to", "==", shAcc()).onSnapshot(function (s) {
         shReqIn = {};
         s.forEach(function (d) { shReqIn[d.id] = d.data(); });
         Object.keys(shReqIn).forEach(function (id) {
@@ -4103,7 +4108,7 @@ function shStart(isNew) {
         });
         shDraw();
       }));
-      shUnsub.push(root.collection("r").where("from", "==", SH_DEV).onSnapshot(function (s) { shReqOut = {}; s.forEach(function (d) { shReqOut[d.data().to] = d.data(); }); shDraw(); }));
+      shUnsub.push(root.collection("r").where("from", "==", shAcc()).onSnapshot(function (s) { shReqOut = {}; s.forEach(function (d) { shReqOut[d.data().to] = d.data(); }); shDraw(); }));
       shPrivPush();
       shMeStart(root);
       SH.on = true; _lsSet.call(localStorage, "tk_share", JSON.stringify(SH));
@@ -4140,7 +4145,7 @@ $("sh-new").onclick = function () {
 $("sh-go").onclick = function () {
   if (shRoot) {
     if (!confirm("연결을 끊을까요?")) return;
-    if (shRoot) shRoot.collection("m").doc(SH_DEV).delete().catch(function () {});
+    if (shRoot) shRoot.collection("m").doc(shAcc()).delete().catch(function () {});
     shStop(); SH.on = false; _lsSet.call(localStorage, "tk_share", JSON.stringify(SH)); shDraw(); return;
   }
   var id = $("sh-id").value.replace(/\D/g, ""), pw = $("sh-pw").value, nm = $("sh-name").value.trim();
@@ -4164,7 +4169,7 @@ $("sh-id").addEventListener("input", function () { this.value = this.value.repla
 });
 $("sh-list").addEventListener("click", function (e) {
   var rq = e.target.closest("[data-shr]"), vw = e.target.closest("[data-shv]");
-  if (rq && shRoot) { var to = rq.getAttribute("data-shr"); shRoot.collection("r").doc(to + "_" + SH_DEV).set({ from: SH_DEV, fromName: SH.name || "", to: to, st: "wait", t: Date.now() }); }
+  if (rq && shRoot) { var to = rq.getAttribute("data-shr"); shRoot.collection("r").doc(to + "_" + shAcc()).set({ from: shAcc(), fromName: SH.name || "", to: to, st: "wait", t: Date.now() }); }
   if (vw && shRoot) shView(vw.getAttribute("data-shv"), vw.getAttribute("data-k"));
 });
 function shView(id, kd) {
