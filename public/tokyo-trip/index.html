@@ -3943,6 +3943,7 @@ function shMApply(n, items) {
   a.forEach(function (it) { if (it && it._i) byId[it._i] = it; });
   Object.keys(items).sort(function (p, q) { return (items[p].t || 0) - (items[q].t || 0); }).forEach(function (id) {
     var r = items[id]; if (!r) return;
+    if ((n === "tips" || n === "places") && r.ac && r.ac === shAcc()) return;
     var lo = byId[id];
     if (r.del) {
       if (n === "hotels" && lo) { a.splice(a.indexOf(lo), 1); delete byId[id]; changed = true; }
