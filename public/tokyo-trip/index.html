@@ -3943,7 +3943,7 @@ function shMApply(n, items) {
   a.forEach(function (it) { if (it && it._i) byId[it._i] = it; });
   Object.keys(items).sort(function (p, q) { return (items[p].t || 0) - (items[q].t || 0); }).forEach(function (id) {
     var r = items[id]; if (!r) return;
-    if ((n === "tips" || n === "places") && r.ac && r.ac === shAcc()) return;
+    if ((n === "tips" || n === "places" || n === "exp") && r.ac && r.ac === shAcc()) return;
     var lo = byId[id];
     if (r.del) {
       if (n === "hotels" && lo) { a.splice(a.indexOf(lo), 1); delete byId[id]; changed = true; }
@@ -4033,7 +4033,7 @@ function shClean() {
   return shDb.collection("trips").where("last", "<", Date.now() - SH_TTL).get()
     .then(function (q) { return Promise.all(q.docs.map(function (x) { return shWipe(x.ref); })); }).catch(function () {});
 }
-var SH_ME = ["tk_memo3_1", "tk_memo3_2", "tk_memo3_3", "tk_memo3_4", "tk_chk2", "tk_chk_title", "tk_note", "tk_places", "tk_budget", "tk_tips3", "tk_ph"], shMeT = null, shMeDoc = null, shMePend = null;
+var SH_ME = ["tk_memo3_1", "tk_memo3_2", "tk_memo3_3", "tk_memo3_4", "tk_chk2", "tk_chk_title", "tk_note", "tk_places", "tk_budget", "tk_tips3", "tk_ph", "tk_exp"], shMeT = null, shMeDoc = null, shMePend = null;
 function shMeVal() { var o = {}; SH_ME.forEach(function (k) { var v = localStorage.getItem(k); if (v != null) o[k] = v; }); return JSON.stringify(o); }
 function shMePush() {
   _lsSet.call(localStorage, "tk_me_t", String(Date.now()));
@@ -4102,7 +4102,7 @@ function shStart(isNew) {
         s.docChanges().forEach(function (c) { var d = c.doc.data(); if (d.by !== SH_DEV) shApply(c.doc.id, d.v); });
       }));
       root.collection("m").doc(shAcc()).set({ name: SH.name || "", t: Date.now() });
-      shUnsub.push(root.collection("m").onSnapshot(function (s) { shMembers = {}; s.forEach(function (d) { if (d.id !== shAcc()) shMembers[d.id] = d.data(); }); shDraw(); }));
+      shUnsub.push(root.collection("m").onSnapshot(function (s) { shMembers = {}; s.forEach(function (d) { if (/^d/.test(d.id)) { d.ref.delete().catch(function () {}); return; } if (d.id !== shAcc()) shMembers[d.id] = d.data(); }); shDraw(); }));
       shUnsub.push(root.collection("r").where("to", "==", shAcc()).onSnapshot(function (s) {
         shReqIn = {};
         s.forEach(function (d) { shReqIn[d.id] = d.data(); });
