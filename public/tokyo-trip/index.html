@@ -598,8 +598,8 @@
       <div class="item-h" style="display:flex;align-items:center;position:static">여행 공유<span id="sh-st" style="margin-left:auto;font-weight:normal;font-size:12px;color:#43a047"></span><button id="sh-off" class="chk-btn" style="display:none;margin-left:8px;font-weight:normal;padding:2px 10px;font-size:12px">연결 끊기</button></div>
       <table id="sh-form">
         <tr><td>여행번호</td><td class="r"><input id="sh-id" class="fl-st sh-in" inputmode="numeric" maxlength="8" placeholder="8자리" autocomplete="off"></td></tr>
-        <tr><td>비밀번호</td><td class="r"><input id="sh-pw" class="fl-st sh-in" maxlength="4" placeholder="4자리" autocomplete="off"></td></tr>
         <tr><td>내 이름</td><td class="r"><input id="sh-name" class="fl-st sh-in" placeholder="이름" autocomplete="off"></td></tr>
+        <tr><td>비밀번호</td><td class="r"><input id="sh-pw" class="fl-st sh-in" maxlength="4" placeholder="4자리" autocomplete="off"></td></tr>
       </table>
       <div id="sh-btns" style="display:flex;gap:6px;margin-top:10px"><button class="btn" id="sh-new" style="background:#888">새 번호</button><button class="btn" id="sh-go" style="flex:1">연결</button></div>
       <div id="sh-msg" class="muted" style="margin-top:6px;min-height:16px"></div>
@@ -4027,7 +4027,7 @@ function shClean() {
   return shDb.collection("trips").where("last", "<", Date.now() - SH_TTL).get()
     .then(function (q) { return Promise.all(q.docs.map(function (x) { return shWipe(x.ref); })); }).catch(function () {});
 }
-var SH_ME = ["tk_memo3_1", "tk_memo3_2", "tk_memo3_3", "tk_memo3_4", "tk_chk2", "tk_chk_title", "tk_note", "tk_places", "tk_budget"], shMeT = null, shMeDoc = null, shMePend = null;
+var SH_ME = ["tk_memo3_1", "tk_memo3_2", "tk_memo3_3", "tk_memo3_4", "tk_chk2", "tk_chk_title", "tk_note", "tk_places", "tk_budget", "tk_tips3", "tk_ph"], shMeT = null, shMeDoc = null, shMePend = null;
 function shMeVal() { var o = {}; SH_ME.forEach(function (k) { var v = localStorage.getItem(k); if (v != null) o[k] = v; }); return JSON.stringify(o); }
 function shMePush() {
   _lsSet.call(localStorage, "tk_me_t", String(Date.now()));
@@ -4044,15 +4044,10 @@ function shMeApply(d) {
 }
 setInterval(function () { if (shMePend && !shEditing()) { var d = shMePend; shMePend = null; shMeApply(d); } }, 1000);
 function shMeStart(root) {
-  shMeDoc = root.collection("u").doc(shSha("me:" + (SH.name || "")).slice(0, 24));
+  shMeDoc = root.collection("u").doc(shSha("me:" + (SH.name || "") + ":" + (SH.pw || "")).slice(0, 24));
   shMeDoc.get().then(function (d) {
-    var x = d.exists ? d.data() : null, lt = +(localStorage.getItem("tk_me_t") || 0), ik = "tk_me_init_" + shRK, ok = "tk_me_off_" + shRK;
-    if (localStorage.getItem(ok) === "1") { shMeDoc = null; return; }
-    if (x && x.by !== SH_DEV && !localStorage.getItem(ik)) {
-      _lsSet.call(localStorage, ik, "1");
-      if (confirm((SH.name || "") + "님의 다른 기기 데이터(일정·준비물·메모장·지도·예산)와 연동할까요? 확인을 누르면 이 기기 내용이 그 데이터로 바뀌어요.")) { shMeApply(x); }
-      else { _lsSet.call(localStorage, ok, "1"); shMeDoc = null; return; }
-    }
+    var x = d.exists ? d.data() : null, lt = +(localStorage.getItem("tk_me_t") || 0), ik = "tk_me_init_" + shRK;
+    if (x && x.by !== SH_DEV && !localStorage.getItem(ik)) { _lsSet.call(localStorage, ik, "1"); shMeApply(x); }
     else if (x && x.by !== SH_DEV && (x.t || 0) > lt) shMeApply(x);
     else if (!x || x.v !== shMeVal()) shMeDoc.set({ v: shMeVal(), by: SH_DEV, t: lt || Date.now() });
     _lsSet.call(localStorage, "tk_me_init_" + shRK, "1");
@@ -4069,8 +4064,8 @@ function shStart(isNew) {
     if (!firebase.apps.length) firebase.initializeApp(FB_CFG);
     shDb = firebase.firestore();
     shStop();
-    var root = shDb.collection("trips").doc(shSha(SH.id + ":" + SH.pw));
-    shRK = shSha(SH.id + ":" + SH.pw).slice(0, 10);
+    var root = shDb.collection("trips").doc(shSha("room:" + SH.id));
+    shRK = shSha("room:" + SH.id).slice(0, 10);
     shClean().then(function () { return root.get(); }).then(function (rd) {
       var last = rd.exists ? (rd.data().last || 0) : 0;
       return last && Date.now() - last > SH_TTL ? shWipe(root) : null;
@@ -4130,7 +4125,7 @@ function shDraw() {
   $("sh-list").innerHTML = ids.length ? ids.map(function (id) {
     var m = shMembers[id], r = shReqOut[id], st = r ? r.st : "";
     var b = st === "ok" ? "<span class='sh-vb'><button class='chk-btn' data-shv='" + id + "' data-k='c'>준비물</button><button class='chk-btn' data-shv='" + id + "' data-k='s'>일정</button><button class='chk-btn' data-shv='" + id + "' data-k='e'>지출</button></span>" : st === "wait" ? "<span class='muted'>수락 기다리는 중</span>" : "<button class='chk-btn' data-shr='" + id + "'>" + (st === "no" ? "다시 요청" : "보기 요청") + "</button>";
-    return "<tr><td>" + esc(m.name || "친구") + "<button class='sh-rf' data-shf='" + id + "' aria-label='새로고침'><svg viewBox='0 0 24 24' width='16' height='16' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M20 12a8 8 0 1 1-2.34-5.66'/><path d='M20 4v5h-5'/></svg></button></td><td class='r'>" + b + "</td></tr>";
+    return "<tr><td>" + esc(m.name || "친구") + "</td><td class='r'>" + b + "</td></tr>";
   }).join("") : "<tr><td class='muted'>아직 연결된 친구가 없어요</td></tr>";
 }
 $("sh-new").onclick = function () {
@@ -4146,6 +4141,7 @@ $("sh-go").onclick = function () {
   }
   var id = $("sh-id").value.replace(/\D/g, ""), pw = $("sh-pw").value, nm = $("sh-name").value.trim();
   if (id.length !== 8) { shMsg("여행번호 8자리를 넣어주세요"); return; }
+  if (!nm) { shMsg("이름을 넣어주세요"); return; }
   if (pw.length !== 4) { shMsg("비밀번호 4자리를 넣어주세요"); return; }
   var isNew = SH.newId === id;
   SH = { id: id, pw: pw, name: nm || "나", newId: SH.newId };
