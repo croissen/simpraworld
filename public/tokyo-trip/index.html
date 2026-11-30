@@ -4019,7 +4019,7 @@ function shPrivPush() {
 var SH_TTL = 7 * 86400000, shTouched = 0;
 function shTouch() { if (!shRoot || Date.now() - shTouched < 600000) return; shTouched = Date.now(); shRoot.set({ last: shTouched }, { merge: true }).catch(function () {}); }
 function shWipe(ref) {
-  return Promise.all(["d", "s", "m", "p", "r", "u"].map(function (c) {
+  return Promise.all(["d", "s", "m", "p", "r", "u", "a"].map(function (c) {
     return ref.collection(c).get().then(function (q) { return Promise.all(q.docs.map(function (x) { return x.ref.delete(); })); });
   })).then(function () { return ref.delete(); }).catch(function () {});
 }
@@ -4066,7 +4066,11 @@ function shStart(isNew) {
     shStop();
     var root = shDb.collection("trips").doc(shSha("room:" + SH.id));
     shRK = shSha("room:" + SH.id).slice(0, 10);
-    shClean().then(function () { return root.get(); }).then(function (rd) {
+    var acc = root.collection("a").doc(shSha("acc:" + (SH.name || "")).slice(0, 24)), ph = shSha("pw:" + (SH.name || "") + ":" + (SH.pw || ""));
+    acc.get().then(function (ad) {
+      if (ad.exists && (ad.data() || {}).h !== ph) throw "pw";
+      if (!ad.exists) return acc.set({ h: ph, t: Date.now() });
+    }).then(function () { return shClean(); }).then(function () { return root.get(); }).then(function (rd) {
       var last = rd.exists ? (rd.data().last || 0) : 0;
       return last && Date.now() - last > SH_TTL ? shWipe(root) : null;
     }).then(function () { return root.set({ last: Date.now() }, { merge: true }); }).then(function () { return root.collection("d").get(); }).then(function (snap) {
@@ -4104,7 +4108,7 @@ function shStart(isNew) {
       shMeStart(root);
       SH.on = true; _lsSet.call(localStorage, "tk_share", JSON.stringify(SH));
       shMsg(""); shDraw();
-    }).catch(function () { shMsg("서버에 연결할 수 없어요"); });
+    }).catch(function (e) { if (e === "pw") { SH.on = false; _lsSet.call(localStorage, "tk_share", JSON.stringify(SH)); shMsg("비밀번호가 틀렸어요"); shDraw(); } else shMsg("서버에 연결할 수 없어요"); });
   });
 }
 function shMsg(t) { var e = $("sh-msg"); if (e) e.textContent = t; }
