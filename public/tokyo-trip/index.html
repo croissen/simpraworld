@@ -4260,6 +4260,7 @@ $("fv-x").onclick = function () { $("fv").style.display = "none"; };
 })();
 function shPull() {
   if (!shRoot) return;
+  shRoot.collection("m").doc(shAcc()).set({ name: SH.name || "", t: Date.now() }).catch(function () {});
   shRoot.collection("d").get().then(function (snap) { snap.forEach(function (d) { var x = d.data(); if (x.by !== SH_DEV) shApply(d.id, x.v); }); }).catch(function () {});
   shMSync(shRoot).catch(function () {});
 }
