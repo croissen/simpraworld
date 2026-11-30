@@ -4102,7 +4102,7 @@ function shStart(isNew) {
         s.docChanges().forEach(function (c) { var d = c.doc.data(); if (d.by !== SH_DEV) shApply(c.doc.id, d.v); });
       }));
       root.collection("m").doc(shAcc()).set({ name: SH.name || "", t: Date.now() });
-      shUnsub.push(root.collection("m").onSnapshot(function (s) { shMembers = {}; s.forEach(function (d) { if (/^d/.test(d.id)) { d.ref.delete().catch(function () {}); return; } if (d.id !== shAcc()) shMembers[d.id] = d.data(); }); shDraw(); }));
+      shUnsub.push(root.collection("m").onSnapshot(function (s) { shMembers = {}; s.forEach(function (d) { if (!/^[0-9a-f]{24}$/.test(d.id)) { d.ref.delete().catch(function () {}); return; } if (d.id !== shAcc()) shMembers[d.id] = d.data(); }); shDraw(); }));
       shUnsub.push(root.collection("r").where("to", "==", shAcc()).onSnapshot(function (s) {
         shReqIn = {};
         s.forEach(function (d) { shReqIn[d.id] = d.data(); });
