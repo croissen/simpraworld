@@ -2393,7 +2393,7 @@ $("pl-list").addEventListener("keydown", function (e) { if (e.key === "Enter" &&
     dx = Math.max(-130, Math.min(130, mx));
     inn.style.transform = "translateX(" + dx + "px)";
     var vis = row.classList.contains("vis");
-    if (dx > 0) { bg.style.justifyContent = "flex-start"; bg.style.background = vis ? "transparent" : "#f2a900"; bg.textContent = vis ? "" : "즐겨찾기"; }
+    if (dx > 0) { bg.style.justifyContent = "flex-start"; bg.style.background = vis ? "transparent" : "#1a73e8"; bg.textContent = vis ? "" : "공유"; }
     else { bg.style.justifyContent = "flex-end"; bg.style.background = vis ? "#999" : "#c0392b"; bg.textContent = vis ? "취소" : "삭제"; }
     bg.style.opacity = Math.abs(dx) >= 60 ? 1 : 0.6;
   });
