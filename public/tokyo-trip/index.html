@@ -1936,6 +1936,12 @@ var oldPlan = JSON.parse(localStorage.getItem("tk_plan") || "null") || PLAN_DEF;
       var f1 = wrap.querySelector((right ? ".mr" : ".ml") + "[data-i='1']"); if (f1) f1.setSelectionRange(0, 0);
       return true;
     }
+    if (i > 1 && rows[i - 1][0] === "" && rows[i - 1][1] === "") {
+      rows.splice(i - 1, 1);
+      save(); render(i - 1, right ? "r" : "l");
+      var fp = wrap.querySelector((right ? ".mr" : ".ml") + "[data-i='" + (i - 1) + "']"); if (fp) fp.setSelectionRange(0, 0);
+      return true;
+    }
     if (right) {
       if (rows[i][0] !== "") { var l = wrap.querySelector(".ml[data-i='" + i + "']"); l.focus(); l.setSelectionRange(l.value.length, l.value.length); return true; }
       if (i < 2) return false;
@@ -2043,6 +2049,11 @@ var oldPlan = JSON.parse(localStorage.getItem("tk_plan") || "null") || PLAN_DEF;
     else if (e.key === "Enter" && !e.isComposing && !t.classList.contains("mr")) { e.preventDefault(); enterKey(t); }
     else if (e.key === "Backspace" && !e.isComposing) { if (backAtStart(t)) e.preventDefault(); }
   };
+  wrap.addEventListener("keydown", function (e) {
+    var t = e.target;
+    if (!t.getAttribute || t.getAttribute("data-i") === null || t.value !== "" || (e.keyCode !== 229 && e.key !== "Unidentified")) return;
+    setTimeout(function () { if (t.isConnected && document.activeElement === t && t.value === "") backAtStart(t); }, 60);
+  });
   wrap.addEventListener("beforeinput", function (e) {
     var t = e.target;
     if (!t.getAttribute || t.getAttribute("data-i") === null) return;
