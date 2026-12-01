@@ -4319,6 +4319,7 @@ if (SH.on && SH.id && SH.pw) shStart(false);
     });
   }).catch(function () {}); };
   cntPull(false);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) cntPull(false); });
 })();
 
 $("sh-list").addEventListener("click", function (e) {
