@@ -582,9 +582,15 @@
 </section>
 
 <!-- 정보 -->
+<section class="tab" id="t-mj">
+    <div class="card">
+      <div class="item-h" style="display:flex;align-items:center;position:static">장소<span style="margin-left:auto;display:flex;gap:6px"><button id="ea-add" class="chk-btn" style="font-weight:normal;padding:2px 10px;font-size:12px;display:none">+</button><button id="ea-edit" class="chk-btn" style="font-weight:normal;padding:2px 10px;font-size:12px">수정</button></span></div>
+      <div id="ea-list"></div>
+    </div>
+</section>
 <section class="tab" id="t-info">
   <div class="seg" data-g="info">
-    <button data-s="ph" class="on">회화</button><button data-s="fd">추천</button><button data-s="tp">팁</button><button data-s="em">숙소</button><button data-s="mj" style="display:none">맛집</button><button data-s="sh">공유</button>
+    <button data-s="ph" class="on">회화</button><button data-s="fd">추천</button><button data-s="tp">팁</button><button data-s="em">숙소</button><button data-s="sh">공유</button>
   </div>
 
   <div class="sub on" data-g="info" data-s="ph">
@@ -629,12 +635,6 @@
     <div class="card" id="sh-inbc" style="display:none">
       <div class="item-h" style="position:static">받은 팁</div>
       <div id="sh-inb"></div>
-    </div>
-  </div>
-  <div class="sub" data-g="info" data-s="mj">
-    <div class="card">
-      <div class="item-h" style="display:flex;align-items:center;position:static">장소<span style="margin-left:auto;display:flex;gap:6px"><button id="ea-add" class="chk-btn" style="font-weight:normal;padding:2px 10px;font-size:12px;display:none">+</button><button id="ea-edit" class="chk-btn" style="font-weight:normal;padding:2px 10px;font-size:12px">수정</button></span></div>
-      <div id="ea-list"></div>
     </div>
   </div>
   <div class="sub" data-g="info" data-s="em">
@@ -3401,6 +3401,7 @@ function loadWeather() {
 showRate();
 $("cur").onclick = function () { setCur(cur === "KR" ? "JP" : "KR"); };
 setCur(cur);
+if (localStorage.getItem("tk_seg_info") === "mj") localStorage.removeItem("tk_seg_info");
 document.querySelectorAll(".seg").forEach(function (seg) {
   var v = localStorage.getItem("tk_seg_" + seg.getAttribute("data-g"));
   var b = v && seg.querySelector("button[data-s='" + v + "']");
@@ -4541,6 +4542,7 @@ $("sh-off").onclick = function () { $("sh-go").click(); };
   $("w-go").addEventListener("click", function (e) {
     var b = e.target.closest("[data-go]"); if (!b) return;
     var k = b.getAttribute("data-go");
+    if (k === "mj") { document.querySelectorAll(".tab").forEach(function (x) { x.classList.remove("on"); }); $("t-mj").classList.add("on"); window.scrollTo(0, 0); wReset(); return; }
     if (k === "metro" || k === "ln") { document.querySelector("nav button[data-t='metro']").click(); if (k === "ln") document.querySelector(".seg[data-g='metro'] button[data-s='ln']").click(); }
     else { document.querySelector("nav button[data-t='info']").click(); var sb = document.querySelector(".seg[data-g='info'] button[data-s='" + k + "']"); if (sb) sb.click(); }
     window.scrollTo(0, 0);
@@ -4590,7 +4592,7 @@ document.addEventListener("visibilitychange", function () { if (!document.hidden
   function close() { $("nt-ta").blur(); $("nt-pop").style.display = "none"; pv(); }
   $("nt-x").onclick = close;
   var ob = window.tkBack;
-  window.tkBack = function () { if ($("nt-pop").style.display === "flex") { close(); return true; } return ob ? ob() : false; };
+  window.tkBack = function () { if ($("nt-pop").style.display === "flex") { close(); return true; } if (ob && ob()) return true; if ($("t-mj").classList.contains("on")) { document.querySelector("nav button[data-t='home']").click(); return true; } return false; };
 })();
 
 function tdCd() {
