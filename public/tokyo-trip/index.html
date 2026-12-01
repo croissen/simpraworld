@@ -1826,7 +1826,7 @@ var oldPlan = JSON.parse(localStorage.getItem("tk_plan") || "null") || PLAN_DEF;
   function render(focusI, focusSide) {
     wrap.innerHTML = rows.map(function (r, i) {
       if (i === 0) return "<div class='mrow mtitle'><input class='mt' maxlength='25' spellcheck='false' data-i='0' value='" + attr((r[0] ? r[0] + " " : "") + r[1]) + "'></div>";
-      return "<div class='mrow'><input class='ml' spellcheck='false' inputmode='numeric' maxlength='5' data-i='" + i + "' value='" + attr(r[0]) + "'><textarea class='mr' rows='1' maxlength='40' spellcheck='false' data-i='" + i + "'>" + esc(r[1]) + "</textarea></div>";
+      return "<div class='mrow'><input class='ml' spellcheck='false' maxlength='5' data-i='" + i + "' value='" + attr(r[0]) + "'><textarea class='mr' rows='1' maxlength='40' spellcheck='false' data-i='" + i + "'>" + esc(r[1]) + "</textarea></div>";
     }).join("");
     wrap.querySelectorAll(".mr").forEach(grow);
     stickTitle();
@@ -1913,7 +1913,7 @@ var oldPlan = JSON.parse(localStorage.getItem("tk_plan") || "null") || PLAN_DEF;
       rows.push(["", ""]);
       var k = rows.length - 1, d2 = document.createElement("div");
       d2.className = "mrow";
-      d2.innerHTML = "<input class='ml' spellcheck='false' inputmode='numeric' maxlength='5' data-i='" + k + "' value=''><textarea class='mr' rows='1' maxlength='40' spellcheck='false' data-i='" + k + "'></textarea>";
+      d2.innerHTML = "<input class='ml' spellcheck='false' maxlength='5' data-i='" + k + "' value=''><textarea class='mr' rows='1' maxlength='40' spellcheck='false' data-i='" + k + "'></textarea>";
       wrap.appendChild(d2);
       grow(d2.querySelector(".mr"));
       refreshPH();
