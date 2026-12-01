@@ -117,6 +117,10 @@
   .ea-h { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: bold; color: #c0392b; padding: 8px 0 6px; border-bottom: 1px solid #f0e2df; margin-bottom: 8px; }
   .ea-h .ce { min-width: 80px; box-shadow: inset 0 -1px 0 #bbb; }
   .ea-h .ea-ia { margin-left: auto; font-weight: normal; font-size: 12px; padding: 2px 10px; }
+  .ea-h[data-eo] { cursor: pointer; }
+  .ea-ar { font-size: 10px; color: #c0392b; width: 12px; flex: 0 0 12px; }
+  .ea-eb { font-weight: normal; font-size: 12px; padding: 2px 10px; }
+  .ea-h[data-eo] .ea-eb { margin-left: auto; }
   .ea-cnt { margin-left: 6px; font-size: 12px; color: #bbb; font-weight: normal; }
   .ea-grid { display: flex; flex-wrap: wrap; gap: 8px; }
   .ea-c { display: block; text-decoration: none; width: calc(33.33% - 6px); box-sizing: border-box; border: 1px solid #eee; border-radius: 10px; overflow: hidden; background: #fff; padding-bottom: 6px; }
@@ -3226,11 +3230,12 @@ function egSave() { localStorage.setItem("tk_eatg", JSON.stringify(EG)); }
 function eaFix() { var ids = EG.map(function (g) { return g.id; }); EA.forEach(function (h) { if (ids.indexOf(h.g) < 0) h.g = EG.length ? EG[0].id : ""; }); }
 function eaDraw() {
   eaFix();
-  $("ea-edit").textContent = eaEdit ? "완료" : "수정";
-  $("ea-add").style.display = eaEdit ? "" : "none";
+  $("ea-edit").style.display = "none";
+  $("ea-add").style.display = "";
+  var OP = JSON.parse(localStorage.getItem("tk_eao") || "{}");
   var ic = "<svg width=\"30\" height=\"30\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#c9c2b8\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10\"/><path d=\"M17 21V3c-2 1-3 3.5-3 7 0 2 1 3 3 3\"/></svg>";
   function item(h, i) {
-    if (!eaEdit) {
+    if (!item.ed) {
       var tg = h.u ? "a" : "div";
       return "<" + tg + " class='ea-c'" + (h.u ? " href='" + attr(h.u) + "' target='_blank'" : "") + ">" + "<div class='ea-ph'>" + (h.p ? "<img src='" + attr(h.p) + "'>" : ic) + "</div>" +
         "<div class='ea-n'>" + esc(h.n || "이름 없음") + "</div></" + tg + ">";
@@ -3240,12 +3245,13 @@ function eaDraw() {
       "<div class='ht-l ht-n'>" + g("n", "이름") + "</div><div class='ht-l ht-r'>" + g("a", "주소") + "</div><div class='ht-l ht-r'>" + g("u", "링크") + "</div></div></div>";
   }
   $("ea-list").innerHTML = EG.map(function (gr, gi) {
-    var its = [];
+    var its = [], ed = eaEdit === gr.id, op = ed || OP[gr.id] === 1;
+    item.ed = ed;
     EA.forEach(function (h, i) { if (h.g === gr.id) its.push(item(h, i)); });
-    var hd = eaEdit
-      ? "<div class='ea-h'><span class='ce' contenteditable='true' spellcheck='false' data-eg='" + gi + "' data-ph='묶음 이름'>" + esc(gr.t || "") + "</span><button class='chk-btn ea-ia' data-ea='" + gi + "'>+ 추가</button><button class='ht-c' data-egx='" + gi + "'>✕</button></div>"
-      : "<div class='ea-h'>" + esc(gr.t || "묶음") + "<span class='ea-cnt'>" + its.length + "</span></div>";
-    return "<div class='ea-gr'>" + hd + (its.length ? "<div class='" + (eaEdit ? "" : "ea-grid") + "'>" + its.join("") + "</div>" : "<div class='muted' style='padding:8px 0'>" + (eaEdit ? "+ 추가를 눌러 넣으세요" : "비어 있어요") + "</div>") + "</div>";
+    var hd = ed
+      ? "<div class='ea-h'><span class='ea-ar'>▼</span><span class='ce' contenteditable='true' spellcheck='false' data-eg='" + gi + "' data-ph='묶음 이름'>" + esc(gr.t || "") + "</span><button class='chk-btn ea-ia' data-ea='" + gi + "'>+</button><button class='chk-btn ea-eb' data-ee='" + gi + "'>완료</button><button class='ht-c' data-egx='" + gi + "'>✕</button></div>"
+      : "<div class='ea-h' data-eo='" + gi + "'><span class='ea-ar'>" + (op ? "▼" : "▶") + "</span>" + esc(gr.t || "묶음") + "<span class='ea-cnt'>" + its.length + "</span>" + (op ? "<button class='chk-btn ea-eb' data-ee='" + gi + "'>수정</button>" : "") + "</div>";
+    return "<div class='ea-gr'>" + hd + (!op ? "" : its.length ? "<div class='" + (ed ? "" : "ea-grid") + "'>" + its.join("") + "</div>" : "<div class='muted' style='padding:8px 0'>" + (ed ? "+ 를 눌러 넣으세요" : "비어 있어요") + "</div>") + "</div>";
   }).join("");
 }
 function eaPins() {
@@ -3290,17 +3296,22 @@ function eaGeo() {
     .then(function () { eaSave(); eaPins(); });
 }
 $("ea-edit").onclick = function () { eaEdit = !eaEdit; EA.forEach(function (h) { h.u = (h.u || "").trim(); h.a = (h.a || "").trim(); h.n = (h.n || "").trim(); }); EG.forEach(function (g) { g.t = (g.t || "").trim(); }); eaSave(); egSave(); eaDraw(); if (!eaEdit) { EA.forEach(function (h) { h.ga = ""; }); eaGeo(); } };
-$("ea-add").onclick = function () { EG.push({ id: "g" + Date.now(), t: "장소" + EG.length }); egSave(); eaDraw(); };
+function eaDone() { EA.forEach(function (h) { h.u = (h.u || "").trim(); h.a = (h.a || "").trim(); h.n = (h.n || "").trim(); }); EG.forEach(function (g) { g.t = (g.t || "").trim(); }); eaEdit = false; eaSave(); egSave(); eaDraw(); EA.forEach(function (h) { h.ga = ""; }); eaGeo(); }
+$("ea-add").onclick = function () { if (eaEdit) eaDone(); var id = "g" + Date.now(); EG.push({ id: id, t: "장소" + EG.length }); egSave(); eaEdit = id; eaDraw(); };
 $("ea-list").addEventListener("input", function (e) {
   var gh = e.target.closest("[data-eg]"); if (gh) { EG[+gh.getAttribute("data-eg")].t = gh.innerText.replace(/\n+$/, ""); egSave(); return; }
   var el = e.target.closest("[data-ek]"); if (!el) return; EA[+el.getAttribute("data-ei")][el.getAttribute("data-ek")] = el.innerText.replace(/\n+$/, ""); eaSave();
 });
 $("ea-list").addEventListener("keydown", function (e) { var el = e.target.closest("[data-ek],[data-eg]"); if (el && e.key === "Enter") { e.preventDefault(); el.blur(); } });
 $("ea-list").addEventListener("click", function (e) {
+  var ee = e.target.closest("[data-ee]");
+  if (ee) { e.stopPropagation(); var gid0 = EG[+ee.getAttribute("data-ee")].id; if (eaEdit === gid0) eaDone(); else { if (eaEdit) eaDone(); eaEdit = gid0; eaDraw(); } return; }
+  var eo = e.target.closest("[data-eo]");
+  if (eo) { var O = JSON.parse(localStorage.getItem("tk_eao") || "{}"), k0 = EG[+eo.getAttribute("data-eo")].id; O[k0] = O[k0] === 1 ? 0 : 1; localStorage.setItem("tk_eao", JSON.stringify(O)); eaDraw(); return; }
   var ia = e.target.closest("[data-ea]"), gx = e.target.closest("[data-egx]"), ec = e.target.closest("[data-ec]");
   if (ia) { var gid = EG[+ia.getAttribute("data-ea")].id, at = EA.findIndex(function (h) { return h.g === gid; }); EA.splice(at < 0 ? EA.length : at, 0, { n: "", a: "", u: "", p: "", g: gid, id: "e" + Date.now() }); eaSave(); eaDraw(); return; }
   if (ec) { EA[+ec.getAttribute("data-ei")][ec.getAttribute("data-ec")] = ""; eaSave(); eaDraw(); return; }
-  if (gx) { var gi = +gx.getAttribute("data-egx"), g0 = EG[gi], n0 = EA.filter(function (h) { return h.g === g0.id; }).length; if (!confirm("'" + (g0.t || "묶음") + "'" + (n0 ? " 안의 " + n0 + "개까지" : "") + " 삭제할까요?")) return; EA = EA.filter(function (h) { return h.g !== g0.id; }); EG.splice(gi, 1); egSave(); eaSave(); eaDraw(); eaPins(); return; }
+  if (gx) { var gi = +gx.getAttribute("data-egx"), g0 = EG[gi], n0 = EA.filter(function (h) { return h.g === g0.id; }).length; if (!confirm("'" + (g0.t || "묶음") + "'" + (n0 ? " 안의 " + n0 + "개까지" : "") + " 삭제할까요?")) return; eaEdit = false; EA = EA.filter(function (h) { return h.g !== g0.id; }); EG.splice(gi, 1); egSave(); eaSave(); eaDraw(); eaPins(); return; }
 });
 $("ea-list").addEventListener("click", function (e) {
   var pd = e.target.closest("[data-epd]"), pb = pd ? null : e.target.closest("[data-ep]"), pv = e.target.closest("[data-ev]"), x = e.target.closest("[data-ex]");
