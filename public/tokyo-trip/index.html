@@ -279,7 +279,7 @@
 
   .memo { background: #fff; border-radius: 10px; padding: 6px 12px 10px; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
   .mrow { display: flex; align-items: flex-start; border-bottom: 1px solid #eee; position: relative; }
-  .mrow:not(.mtitle)::before { content: ""; position: absolute; left: 72px; top: 0; bottom: 0; width: 1px; background: #f3d6d2; }
+  .mrow:not(.mtitle)::before { content: ""; position: absolute; left: 54px; top: 0; bottom: 0; width: 1px; background: #f3d6d2; }
   .mcnt { position: absolute; right: 2px; bottom: 1px; font-size: 10px; line-height: 12px; color: #bbb; pointer-events: none; }
   .mcnt.full { color: #c0392b; }
   .mtitle { position: sticky; z-index: 4; background: #fff; box-shadow: -12px 0 0 0 #fff, 12px 0 0 0 #fff; }
@@ -287,7 +287,7 @@
   .mtitle.stuck::after { display: block; }
   .mtitle .mt { flex: 1; border: none; border-radius: 0; padding: 8px 0; text-align: center; font-weight: bold; font-size: 16px; color: #111; background: none; outline: none; }
   .mrow .ml::placeholder { color: #e8c4bf; font-weight: normal; }
-  .mrow .ml { flex: 0 0 72px; width: 72px; border: none; border-radius: 0; padding: 8px 8px 8px 0; color: #c0392b; font-weight: bold; font-size: 15px; line-height: 22px; outline: none; background: none; }
+  .mrow .ml { flex: 0 0 54px; width: 54px; border: none; border-radius: 0; padding: 8px 8px 8px 0; color: #c0392b; font-weight: bold; font-size: 15px; line-height: 22px; outline: none; background: none; }
   .mrow .mr { flex: 1; border: none; padding: 8px 0 8px 10px; color: #111; font-family: inherit; font-size: 15px; line-height: 22px; outline: none; resize: none; overflow: hidden; background: none; min-width: 0; }
   .zbox { position: relative; width: 100%; padding-top: 70.8%; overflow: hidden; border-radius: 8px; background: #fff; border: 1px solid #ddd; box-sizing: border-box; margin-bottom: 4px; cursor: zoom-in; }
   .zin { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; }
@@ -660,9 +660,9 @@
 <button id="fx-btn">¥₩</button>
 <div id="fx-dim"></div>
 <div id="fx-pop"><div class="muted" id="fx-rate"></div><div class="row" id="fx-row" style="margin:0">
-  <label class="cv-f"><input type="text" id="cv-yen" inputmode="numeric" placeholder="0"><span>엔</span></label>
+  <label class="cv-f"><input type="text" id="cv-yen" inputmode="decimal" placeholder="0"><span>엔</span></label>
   <span style="flex:0 0 auto">⇄</span>
-  <label class="cv-f"><input type="text" id="cv-won" inputmode="numeric" placeholder="0"><span>원</span></label>
+  <label class="cv-f"><input type="text" id="cv-won" inputmode="decimal" placeholder="0"><span>원</span></label>
 </div></div>
 <div id="zv"><button id="zv-x">✕</button><div id="zv-box"></div></div>
 
@@ -1024,9 +1024,16 @@ $("bg-in").oninput = function () {
   localStorage.setItem("tk_budget", BUDGET);
   renderAll();
 };
-function cvNum(el) { var d = el.value.replace(/[^0-9]/g, ""); el.value = d ? Number(d).toLocaleString("ko-KR") : ""; return d ? +d : 0; }
-$("cv-yen").oninput = function () { var v = cvNum(this); $("cv-won").value = v ? Math.round(v * rate).toLocaleString("ko-KR") : ""; };
-$("cv-won").oninput = function () { var v = cvNum(this); $("cv-yen").value = v ? Math.round(v / rate).toLocaleString("ko-KR") : ""; };
+function cvNum(el) {
+  var d = el.value.replace(/[^0-9.]/g, ""), k = d.indexOf(".");
+  if (k >= 0) d = d.slice(0, k + 1) + d.slice(k + 1).replace(/\./g, "").slice(0, 2);
+  var ip = k >= 0 ? d.slice(0, k) : d, fp = k >= 0 ? d.slice(k) : "";
+  el.value = d ? (ip ? Number(ip).toLocaleString("ko-KR") : "0") + fp : "";
+  return d ? +(ip || "0") + (fp.length > 1 ? +("0" + fp) : 0) : 0;
+}
+function cvOut(n) { return (Math.round(n * 100) / 100).toLocaleString("ko-KR", { maximumFractionDigits: 2 }); }
+$("cv-yen").oninput = function () { var v = cvNum(this); $("cv-won").value = v ? cvOut(v * rate) : ""; };
+$("cv-won").oninput = function () { var v = cvNum(this); $("cv-yen").value = v ? cvOut(v / rate) : ""; };
 $("rate").onclick = function () { loadRate(); loadWeather(); };
 
 document.querySelectorAll("nav button").forEach(function (b) {
@@ -1923,6 +1930,12 @@ var oldPlan = JSON.parse(localStorage.getItem("tk_plan") || "null") || PLAN_DEF;
   function backAtStart(t) {
     var i = +t.getAttribute("data-i"), right = t.classList.contains("mr");
     if (t.selectionStart !== 0 || t.selectionEnd !== 0 || i < 1) return false;
+    if (i === 1 && rows[1][0] === "" && rows[1][1] === "" && rows.length > 2) {
+      rows.splice(1, 1);
+      save(); render(1, right ? "r" : "l");
+      var f1 = wrap.querySelector((right ? ".mr" : ".ml") + "[data-i='1']"); if (f1) f1.setSelectionRange(0, 0);
+      return true;
+    }
     if (right) {
       if (rows[i][0] !== "") { var l = wrap.querySelector(".ml[data-i='" + i + "']"); l.focus(); l.setSelectionRange(l.value.length, l.value.length); return true; }
       if (i < 2) return false;
