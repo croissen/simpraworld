@@ -394,7 +394,7 @@
   <div class="card" id="w-card" style="padding:6px 2px;overflow:hidden">
     <div id="w-tr" style="position:relative">
       <div id="w-wx" class="w-pn"><div class="wk" id="w-days"></div><div class="muted" id="w-trip"></div></div>
-      <div id="w-go" class="w-pn" style="position:absolute;left:0;top:0;right:0;bottom:0;transform:translateX(100%);opacity:0"><button data-go="metro"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14"/><circle cx="9" cy="13" r="0.8" fill="currentColor"/><circle cx="15" cy="13" r="0.8" fill="currentColor"/><path d="M8 19l-2 2M16 19l2 2M8 16l-1 3h10l-1-3"/></svg></i><span>지하철</span></button><button data-go="em"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V7"/><path d="M3 14h18v4"/><path d="M21 14v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11" r="2"/></svg></i><span>숙소</span></button><button data-go="ln"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></i><span>공항</span></button></div>
+      <div id="w-go" class="w-pn" style="position:absolute;left:0;top:0;right:0;bottom:0;transform:translateX(100%);opacity:0"><button data-go="metro"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="13" rx="3"/><path d="M5 10h14"/><circle cx="9" cy="13" r="0.8" fill="currentColor"/><circle cx="15" cy="13" r="0.8" fill="currentColor"/><path d="M8 19l-2 2M16 19l2 2M8 16l-1 3h10l-1-3"/></svg></i><span>지하철</span></button><button data-go="em"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18V7"/><path d="M3 14h18v4"/><path d="M21 14v-3a3 3 0 0 0-3-3h-7v6"/><circle cx="7" cy="11" r="2"/></svg></i><span>숙소</span></button><button data-go="mj"><i><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10"/><path d="M17 21V3c-2 1-3 3.5-3 7 0 2 1 3 3 3"/></svg></i><span>맛집</span></button><button data-go="ln"><i><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></i><span>공항</span></button></div>
     </div>
   </div>
 
@@ -567,7 +567,7 @@
 <!-- 정보 -->
 <section class="tab" id="t-info">
   <div class="seg" data-g="info">
-    <button data-s="ph" class="on">회화</button><button data-s="fd">추천</button><button data-s="tp">팁</button><button data-s="em">숙소</button><button data-s="sh">공유</button>
+    <button data-s="ph" class="on">회화</button><button data-s="fd">추천</button><button data-s="tp">팁</button><button data-s="em">숙소</button><button data-s="mj">맛집</button><button data-s="sh">공유</button>
   </div>
 
   <div class="sub on" data-g="info" data-s="ph">
@@ -612,6 +612,12 @@
     <div class="card" id="sh-inbc" style="display:none">
       <div class="item-h" style="position:static">받은 팁</div>
       <div id="sh-inb"></div>
+    </div>
+  </div>
+  <div class="sub" data-g="info" data-s="mj">
+    <div class="card">
+      <div class="item-h" style="display:flex;align-items:center;position:static">맛집<span style="margin-left:auto;display:flex;gap:6px"><button id="ea-add" class="chk-btn" style="font-weight:normal;padding:2px 10px;font-size:12px;display:none">+</button><button id="ea-edit" class="chk-btn" style="font-weight:normal;padding:2px 10px;font-size:12px">수정</button></span></div>
+      <div id="ea-list"></div>
     </div>
   </div>
   <div class="sub" data-g="info" data-s="em">
@@ -1118,7 +1124,7 @@ $("checklist").addEventListener("click", function (e) {
     sx = e.clientX; sy = e.clientY;
     cancel();
     timer = setTimeout(function () {
-      chkDrag = { from: +row.getAttribute("data-i"), moved: false, pid: e.pointerId };
+      chkDrag = { from: +row.getAttribute("data-i"), moved: false, pid: e.pointerId, el: row };
       row.classList.add("drag");
       list.classList.add("dragging");
       try { list.setPointerCapture(e.pointerId); } catch (err) {}
@@ -1131,16 +1137,13 @@ $("checklist").addEventListener("click", function (e) {
     e.preventDefault();
     var hit = document.elementFromPoint(e.clientX, e.clientY);
     var row = hit && hit.closest && hit.closest("#checklist .ci");
-    if (!row) return;
-    var to = +row.getAttribute("data-i");
-    if (to === chkDrag.from) return;
-    var it = CHK.splice(chkDrag.from, 1)[0];
-    CHK.splice(to, 0, it);
-    chkDrag.from = to; chkDrag.moved = true;
-    chkRender();
-    var nr = list.querySelector(".ci[data-i='" + to + "']");
-    if (nr) nr.classList.add("drag");
-    list.classList.add("dragging");
+    if (!row || row === chkDrag.el) return;
+    var all = Array.prototype.slice.call(list.querySelectorAll(".ci")), fi = all.indexOf(chkDrag.el), ti = all.indexOf(row);
+    if (fi < 0 || ti < 0) return;
+    var it = CHK.splice(fi, 1)[0];
+    CHK.splice(ti, 0, it);
+    list.insertBefore(chkDrag.el, ti > fi ? row.nextSibling : row);
+    chkDrag.from = ti; chkDrag.moved = true;
   });
   function end() {
     cancel();
@@ -1148,7 +1151,7 @@ $("checklist").addEventListener("click", function (e) {
     list.classList.remove("dragging");
     var mv = chkDrag.moved;
     list.querySelectorAll(".drag").forEach(function (r) { r.classList.remove("drag"); });
-    chkSave();
+    chkSave(); if (mv) chkRender();
     if (!mv) chkDrag = null;
     else setTimeout(function () { chkDrag = null; }, 50);
   }
@@ -1970,6 +1973,13 @@ var oldPlan = JSON.parse(localStorage.getItem("tk_plan") || "null") || PLAN_DEF;
     rows[i][0] = t.value; save(); refreshPH();
   });
   wrap.addEventListener("focusin", function (e) { var t = e.target; if (t.classList && t.classList.contains("ml")) t.dataset.old = t.value; });
+  function rowAbove(t) {
+    var i = +t.getAttribute("data-i");
+    if (rows.length - 1 >= 20) return;
+    rows.splice(i, 0, ["", ""]);
+    save(); render(i + 1, "r");
+    var c = wrap.querySelector(".mr[data-i='" + (i + 1) + "']"); if (c) c.setSelectionRange(0, 0);
+  }
   function nextRowFromEnd(t) {
     var i = +t.getAttribute("data-i");
     if (i + 1 >= rows.length) { rows.push(["", ""]); save(); render(i + 1, "r"); }
@@ -1998,7 +2008,8 @@ var oldPlan = JSON.parse(localStorage.getItem("tk_plan") || "null") || PLAN_DEF;
       }
       if (moved) { e.preventDefault(); return; }
     }
-    if (e.key === "Enter" && !e.isComposing && t.classList.contains("mr") && t.selectionStart === t.value.length && t.selectionEnd === t.value.length) { e.preventDefault(); nextRowFromEnd(t); }
+    if (e.key === "Enter" && !e.isComposing && t.classList.contains("mr") && t.value.length && t.selectionStart === 0 && t.selectionEnd === 0) { e.preventDefault(); rowAbove(t); }
+    else if (e.key === "Enter" && !e.isComposing && t.classList.contains("mr") && t.selectionStart === t.value.length && t.selectionEnd === t.value.length) { e.preventDefault(); nextRowFromEnd(t); }
     else if (e.key === "Enter" && !e.isComposing && !t.classList.contains("mr")) { e.preventDefault(); enterKey(t); }
     else if (e.key === "Backspace" && !e.isComposing) { if (backAtStart(t)) e.preventDefault(); }
   };
@@ -2006,6 +2017,7 @@ var oldPlan = JSON.parse(localStorage.getItem("tk_plan") || "null") || PLAN_DEF;
     var t = e.target;
     if (!t.getAttribute || t.getAttribute("data-i") === null) return;
     if (e.inputType === "deleteContentBackward" && backAtStart(t)) e.preventDefault();
+    else if (t.classList.contains("mr") && (e.inputType === "insertLineBreak" || e.inputType === "insertParagraph") && t.value.length && t.selectionStart === 0 && t.selectionEnd === 0) { e.preventDefault(); rowAbove(t); }
     else if (t.classList.contains("mr") && (e.inputType === "insertLineBreak" || e.inputType === "insertParagraph") && t.selectionStart === t.value.length && t.selectionEnd === t.value.length) { e.preventDefault(); nextRowFromEnd(t); }
     else if (!t.classList.contains("mr") && (e.inputType === "insertLineBreak" || (e.inputType === "insertText" && e.data === "\n")) ) { e.preventDefault(); enterKey(t); }
   });
@@ -3194,6 +3206,100 @@ $("ht-list").addEventListener("click", function (e) {
   } var x = e.target.closest("[data-hx]"); if (x && confirm("삭제할까요?")) { HT.splice(+x.getAttribute("data-hx"), 1); htSave(); htDraw(); } });
 setTimeout(function () { htDraw(); htGeo(); }, 0);
 
+var EA = JSON.parse(localStorage.getItem("tk_eats") || "null") || [];
+var eaEdit = false;
+function eaSave() { localStorage.setItem("tk_eats", JSON.stringify(EA)); }
+function eaDraw() {
+  $("ea-edit").textContent = eaEdit ? "완료" : "수정";
+  $("ea-add").style.display = eaEdit ? "" : "none";
+  var ic = "<svg width=\"34\" height=\"34\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"#c9c2b8\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10\"/><path d=\"M17 21V3c-2 1-3 3.5-3 7 0 2 1 3 3 3\"/></svg>";
+  $("ea-list").innerHTML = EA.length || eaEdit ? EA.map(function (h, i) {
+    var ph = eaEdit
+      ? "<div class='ht-ph' data-ep='" + i + "'>" + (h.p ? "<img src='" + h.p + "'><button class='ht-px' data-epd='" + i + "'>✕</button>" : ic) + "</div>"
+      : (h.p ? "<div class='ht-ph' data-ev='" + i + "'><img src='" + attr(h.p) + "'></div>" : "<div class='ht-ph'>" + ic + "</div>");
+    function g(k, phd, txt) { return eaEdit ? "<span class='ce' contenteditable='true' spellcheck='false' data-ek='" + k + "' data-ei='" + i + "' data-ph='" + phd + "'>" + esc(h[k] || "") + "</span>" : (txt ? "<span class='ht-t'>" + esc(txt) + "</span>" : "<span class='ht-e'>" + phd + "</span>"); }
+    return "<div class='ht'>" + (eaEdit ? "<button class='ht-x' data-ex='" + i + "'>✕</button>" : "") + ph + "<div class='ht-info'>" +
+      "<div class='ht-l ht-n'>" + (eaEdit ? g("n", "이름", "") : esc(h.n || "이름 없음")) + "</div>" +
+      "<div class='ht-l ht-r'>" + g("a", "주소", h.a) + "</div>" +
+      "<div class='ht-l ht-r'>" + (!eaEdit && h.u ? "<a class='ht-go' href='" + attr(h.u) + "' target='_blank'>링크로 이동</a>" : g("u", "링크", "")) + "</div>" +
+      "</div></div>";
+  }).join("") : "<div class='muted' style='padding:14px 0;text-align:center'>수정을 눌러 추가하세요</div>";
+}
+function eaPins() {
+  PL.forEach(function (p) { delete p.ld; });
+  var ids = EA.map(function (h) { return h.id; });
+  PL = PL.filter(function (p) { return !p.eid || ids.indexOf(p.eid) >= 0; });
+  EA.forEach(function (h) {
+    var at = -1; PL.forEach(function (p, k) { if (p.eid === h.id) at = k; });
+    if (!h.a || h.lat == null) { if (at >= 0) { h.pidx = at; PL.splice(at, 1); } return; }
+    var o = at >= 0 ? PL[at] : { eid: h.id };
+    o.n = h.n || "맛집"; o.j = ""; o.lat = h.lat; o.lng = h.lng;
+    if (at < 0) { if (h.pidx != null && h.pidx <= PL.length) PL.splice(h.pidx, 0, o); else PL.push(o); }
+  });
+  eaSave(); plSave(); if (typeof plDraw === "function" && $("pl-list")) plDraw();
+}
+function eaGeo() {
+  EA.forEach(function (h) { if (h.gv !== 2) { h.ga = ""; h.lat = null; } });
+  var todo = EA.filter(function (h) { return h.a && (h.ga !== h.a || h.lat == null); });
+  EA.forEach(function (h) { if (!h.a || h.ga !== h.a) { h.lat = null; h.lng = null; h.ga = ""; } });
+  if (!todo.length) { eaPins(); return; }
+  var tids = todo.map(function (h) { return h.id; });
+  PL.forEach(function (p) { if (p.eid && tids.indexOf(p.eid) >= 0) p.ld = true; });
+  if (typeof plDraw === "function" && $("pl-list")) plDraw();
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function set(h, lat, lng) { h.lat = +(+lat).toFixed(5); h.lng = +(+lng).toFixed(5); h.ga = h.a; h.gv = 2; }
+  function nomi(q) { return fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&accept-language=en&q=" + encodeURIComponent(q)).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { return j && j[0] ? [j[0].lat, j[0].lon, j[0].display_name || ""] : null; }); }
+  function pho(q) { return fetch("https://photon.komoot.io/api/?limit=1&lang=en&q=" + encodeURIComponent(q)).then(function (r) { if (!r.ok) throw 0; return r.json(); }).then(function (j) { var f = j && j.features && j.features[0]; if (!f) return null; var pr = f.properties || {}; return [f.geometry.coordinates[1], f.geometry.coordinates[0], [pr.name, pr.street, pr.district, pr.city, pr.county, pr.state, pr.country].join(", ")]; }); }
+  function geo(h) {
+    var en = htEn(h.a), terms = en.split(/,\s*/).slice(1).map(function (x) { return x.toLowerCase(); }).filter(function (x) { return x && x !== "japan" && x !== "china"; });
+    function ok(r) { if (!r) return null; if (!terms.length) return r; var d = (r[2] || "").toLowerCase(); return terms.some(function (t) { return d.indexOf(t) >= 0; }) ? r : null; }
+    var qs = [en, h.a, h.n].filter(function (x, k, r) { return x && r.indexOf(x) === k; });
+    function one(k) {
+      if (k >= qs.length) return Promise.resolve();
+      return (k ? wait(1100) : Promise.resolve()).then(function () { return nomi(qs[k]); })
+        .catch(function () { return null; })
+        .then(function (r) { return ok(r) || pho(qs[k]).then(ok).catch(function () { return null; }); })
+        .then(function (r) { if (r) set(h, r[0], r[1]); else return one(k + 1); });
+    }
+    return one(0);
+  }
+  todo.reduce(function (p, h, k) { return p.then(function () { return k ? wait(1100) : null; }).then(function () { return geo(h); }); }, Promise.resolve())
+    .then(function () { eaSave(); eaPins(); });
+}
+$("ea-edit").onclick = function () { eaEdit = !eaEdit; EA.forEach(function (h) { h.u = (h.u || "").trim(); h.a = (h.a || "").trim(); h.n = (h.n || "").trim(); }); eaSave(); eaDraw(); if (!eaEdit) { EA.forEach(function (h) { h.ga = ""; }); eaGeo(); } };
+$("ea-add").onclick = function () { EA.unshift({ n: "", a: "", u: "", p: "", id: "e" + Date.now() }); eaSave(); eaDraw(); };
+$("ea-list").addEventListener("input", function (e) { var el = e.target.closest("[data-ek]"); if (!el) return; EA[+el.getAttribute("data-ei")][el.getAttribute("data-ek")] = el.innerText.replace(/\n+$/, ""); eaSave(); });
+$("ea-list").addEventListener("keydown", function (e) { var el = e.target.closest("[data-ek]"); if (el && e.key === "Enter") { e.preventDefault(); el.blur(); } });
+$("ea-list").addEventListener("click", function (e) {
+  var pd = e.target.closest("[data-epd]"), pb = pd ? null : e.target.closest("[data-ep]"), pv = e.target.closest("[data-ev]"), x = e.target.closest("[data-ex]");
+  if (pd) { EA[+pd.getAttribute("data-epd")].p = ""; eaSave(); eaDraw(); return; }
+  if (pv) { htView(pv.querySelector("img").src); return; }
+  if (x) { if (confirm("삭제할까요?")) { EA.splice(+x.getAttribute("data-ex"), 1); eaSave(); eaDraw(); eaPins(); } return; }
+  if (pb) {
+    var fi = document.createElement("input"), hi = +pb.getAttribute("data-ep");
+    fi.type = "file"; fi.accept = "image/*";
+    fi.onchange = function () {
+      var file = fi.files[0]; if (!file) return;
+      var rd = new FileReader();
+      rd.onload = function () {
+        var im = new Image();
+        im.onload = function () {
+          var k = Math.min(1, 480 / Math.max(im.width, im.height)), cv = document.createElement("canvas");
+          cv.width = Math.round(im.width * k); cv.height = Math.round(im.height * k);
+          cv.getContext("2d").drawImage(im, 0, 0, cv.width, cv.height);
+          EA[hi].p = cv.toDataURL("image/jpeg", 0.75);
+          try { eaSave(); } catch (er) { EA[hi].p = ""; alert("저장 공간이 부족해요"); }
+          eaDraw();
+        };
+        im.src = rd.result;
+      };
+      rd.readAsDataURL(file);
+    };
+    fi.click();
+  }
+});
+setTimeout(function () { eaDraw(); eaGeo(); }, 0);
+
 function wIcon(c) {
   if (c === 0) return ["☀️", "맑음"];
   if (c <= 2) return ["🌤", "구름조금"];
@@ -3844,7 +3950,7 @@ var SH = JSON.parse(localStorage.getItem("tk_share") || "{}");
 var SH_DEV = localStorage.getItem("tk_dev") || ("d" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7));
 localStorage.setItem("tk_dev", SH_DEV);
 function shAcc() { return shSha("acc:" + (SH.name || "")).slice(0, 24); }
-var SH_KEYS = { tk_flt: "flt", tk_hotels: "hotels2" };
+var SH_KEYS = { tk_flt: "flt", tk_hotels: "hotels2", tk_eats: "eats" };
 var SH_LIST = { tips: "tk_tips3", places: "tk_places", exp: "tk_exp" }, SH_LK = { tk_tips3: "tips", tk_places: "places", tk_exp: "exp" };
 var SH_PRIV = /^(tk_memo3_[1-4]|tk_chk2|tk_chk_title)$/;
 var shDb = null, shRoot = null, shUnsub = [], shApplying = false, shTimers = {}, shPend = {}, shMembers = {}, shReqIn = {}, shReqOut = {}, shPrivTimer = null;
@@ -3891,7 +3997,7 @@ function shLoad(cb) {
 }
 function shEditing() {
   var a = document.activeElement;
-  return (typeof tpEdit !== "undefined" && tpEdit) || (typeof plEdit !== "undefined" && plEdit) || (typeof htEdit !== "undefined" && htEdit) ||
+  return (typeof tpEdit !== "undefined" && tpEdit) || (typeof plEdit !== "undefined" && plEdit) || (typeof htEdit !== "undefined" && htEdit) || (typeof eaEdit !== "undefined" && eaEdit) ||
     (a && (a.isContentEditable || /^(INPUT|TEXTAREA)$/.test(a.tagName)) && !a.closest("#t-info .sub[data-s='sh']"));
 }
 function shApply(name, val) {
@@ -3908,6 +4014,7 @@ function shApply(name, val) {
     else if (name === "exp") { EXP = v; renderAll(); }
     else if (name === "flt") { if (window.flReload) flReload(); }
     else if (name === "hotels2") { HT = v || []; htDraw(); htGeo(); }
+    else if (name === "eats") { EA = v || []; eaDraw(); eaGeo(); }
   } catch (e) {}
   shApplying = false;
 }
@@ -3924,7 +4031,7 @@ function shSetArr(n, a) {
   else if (n === "hotels") { HT = a; htDraw(); htGeo(); }
   else { EXP = a; renderAll(); }
 }
-function shOwn(n, it) { return it && !(n === "places" && (it.hid || !it.sh)); }
+function shOwn(n, it) { return it && !(n === "places" && (it.hid || it.eid || !it.sh)); }
 function shMap(t, n) { try { return JSON.parse(localStorage.getItem("tk_" + t + "_" + shRK + "_" + n) || "{}"); } catch (e) { return {}; } }
 function shMapSave(t, n, o) { _lsSet.call(localStorage, "tk_" + t + "_" + shRK + "_" + n, JSON.stringify(o)); }
 function shIds(n) {
