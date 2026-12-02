@@ -678,25 +678,10 @@
 <script>
 var BUDGET = parseFloat(localStorage.getItem("tk_budget")) || 1200000;
 var EXP = JSON.parse(localStorage.getItem("tk_exp") || "null");
-if (!EXP) {
-  EXP = [];
-  var oldPre = JSON.parse(localStorage.getItem("tk_pre") || "null") || [
-    { name: "여권", won: 52000, done: false },
-    { name: "여권사진", won: 22000, done: false },
-    { name: "왕복 항공", won: 400000, done: false },
-    { name: "숙박 2일", won: 150000, done: false }
-  ];
-  oldPre.forEach(function (x) { EXP.push({ t: "pre", n: x.name === "숙박 2일" ? "숙박 (도쿄 2박)" : x.name, a: x.won, c: "KRW", done: !!x.done }); });
-  function hasN(n) { return EXP.some(function (x) { return x.n === n; }); }
-  [["숙박 (나리타 1박)", 75000, "KRW"], ["eSIM", 8000, "KRW"], ["여행자보험", 10000, "KRW"], ["N'EX 왕복권", 5000, "JPY"], ["디즈니 입장권", 9500, "JPY"]].forEach(function (d) {
-    if (!hasN(d[0])) EXP.push({ t: "pre", n: d[0], a: d[1], c: d[2], done: false });
-  });
-  JSON.parse(localStorage.getItem("tk_spend") || "[]").forEach(function (x) { EXP.push({ t: "jp", n: x.name, a: x.yen, c: "JPY", done: true }); });
-  [["Suica 충전", 2000], ["1일차식비", 3000], ["2일차식비", 3000], ["3일차식비", 3000]].forEach(function (d) {
-    EXP.push({ t: "jp", n: d[0], a: d[1], c: "JPY", done: false });
-  });
-  localStorage.setItem("tk_exp", JSON.stringify(EXP));
-}
+var EXP_JUNK = ["여권|52000|KRW", "여권사진|22000|KRW", "왕복 항공|400000|KRW", "숙박 (도쿄 2박)|150000|KRW", "숙박 (나리타 1박)|75000|KRW", "eSIM|8000|KRW", "여행자보험|10000|KRW", "N'EX 왕복권|5000|JPY", "디즈니 입장권|9500|JPY", "Suica 충전|2000|JPY", "1일차식비|3000|JPY", "2일차식비|3000|JPY", "3일차식비|3000|JPY"];
+function expJunk(x) { return !!x && EXP_JUNK.indexOf((x.n || "") + "|" + x.a + "|" + (x.c || "")) >= 0; }
+if (!EXP) EXP = [];
+if (EXP.some(expJunk)) { EXP = EXP.filter(function (x) { return !expJunk(x); }); localStorage.setItem("tk_exp", JSON.stringify(EXP)); }
 function saveExp() { localStorage.setItem("tk_exp", JSON.stringify(EXP)); }
 var rate = parseFloat(localStorage.getItem("tk_rate")) || 8.43;
 
@@ -975,7 +960,7 @@ document.querySelectorAll(".sub[data-g='money']").forEach(function (sub) {
       if (!row || e.target.classList.contains("del")) return;
       sx = e.clientX; sy = e.clientY; cancel();
       timer = setTimeout(function () {
-        drag = { from: +row.getAttribute("data-i"), moved: false };
+        drag = { from: +row.getAttribute("data-i"), moved: false, el: row };
         row.classList.add("drag");
         try { list.setPointerCapture(e.pointerId); } catch (err) {}
         if (navigator.vibrate) navigator.vibrate(20);
@@ -987,21 +972,21 @@ document.querySelectorAll(".sub[data-g='money']").forEach(function (sub) {
       e.preventDefault();
       var hit = document.elementFromPoint(e.clientX, e.clientY);
       var row = hit && hit.closest && hit.closest(".xr");
-      if (!row || !list.contains(row)) return;
-      var to = +row.getAttribute("data-i");
-      if (to === drag.from) return;
-      var it = EXP.splice(drag.from, 1)[0];
-      EXP.splice(to, 0, it);
-      drag.from = to; drag.moved = true;
-      expList(sub);
-      var nr = list.querySelector(".xr[data-i='" + to + "']");
-      if (nr) nr.classList.add("drag");
+      if (!row || !list.contains(row) || row === drag.el || row.parentNode !== drag.el.parentNode) return;
+      var all = Array.prototype.slice.call(row.parentNode.children), fi = all.indexOf(drag.el), ti = all.indexOf(row);
+      row.parentNode.insertBefore(drag.el, ti > fi ? row.nextSibling : row);
+      drag.moved = true;
     });
     function end() {
       cancel();
       if (!drag) return;
       var mv = drag.moved;
       list.querySelectorAll(".drag").forEach(function (r) { r.classList.remove("drag"); });
+      if (mv) {
+        var ord = Array.prototype.slice.call(list.querySelectorAll(".xr")).map(function (r) { return +r.getAttribute("data-i"); });
+        var slots = ord.slice().sort(function (p, q) { return p - q; }), items = ord.map(function (k) { return EXP[k]; });
+        slots.forEach(function (k, j) { EXP[k] = items[j]; });
+      }
       saveExp();
       if (mv) { renderAll(); list.addEventListener("click", function stop(ev) { ev.stopPropagation(); ev.preventDefault(); list.removeEventListener("click", stop, true); }, true); }
       drag = null;
@@ -4142,6 +4127,7 @@ function shMApply(n, items) {
   Object.keys(items).sort(function (p, q) { return (items[p].t || 0) - (items[q].t || 0); }).forEach(function (id) {
     var r = items[id]; if (!r) return;
     if ((n === "tips" || n === "places" || n === "exp") && r.ac && r.ac === shAcc()) return;
+    if (n === "exp" && r.j && !byId[id]) { try { if (expJunk(JSON.parse(r.j))) { del[id] = 1; return; } } catch (e) {} }
     var lo = byId[id];
     if (r.del) {
       if (n === "hotels" && lo) { a.splice(a.indexOf(lo), 1); delete byId[id]; changed = true; }
