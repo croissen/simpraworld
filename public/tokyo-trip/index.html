@@ -4014,7 +4014,7 @@ Storage.prototype.setItem = function (k, v) {
   if (this !== window.localStorage || shApplying || !shRoot) return;
   if (SH_ME.indexOf(k) >= 0) shMePush();
   if (SH_LK[k]) { shMPush(SH_LK[k]); if (k === "tk_exp") shPrivPush(); }
-  else if (SH_KEYS[k]) shPush(SH_KEYS[k], k);
+  else if (SH_KEYS[k]) { delete shPend[SH_KEYS[k]]; shPush(SH_KEYS[k], k); }
   else if (SH_PRIV.test(k)) shPrivPush();
 };
 function shSha(str) {
