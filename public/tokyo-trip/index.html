@@ -681,7 +681,6 @@ var EXP = JSON.parse(localStorage.getItem("tk_exp") || "null");
 var EXP_JUNK = ["여권|52000|KRW", "여권사진|22000|KRW", "왕복 항공|400000|KRW", "숙박 (도쿄 2박)|150000|KRW", "숙박 (나리타 1박)|75000|KRW", "eSIM|8000|KRW", "여행자보험|10000|KRW", "N'EX 왕복권|5000|JPY", "디즈니 입장권|9500|JPY", "Suica 충전|2000|JPY", "1일차식비|3000|JPY", "2일차식비|3000|JPY", "3일차식비|3000|JPY"];
 function expJunk(x) { return !!x && EXP_JUNK.indexOf((x.n || "") + "|" + x.a + "|" + (x.c || "")) >= 0; }
 if (!EXP) EXP = [];
-if (EXP.some(expJunk)) { EXP = EXP.filter(function (x) { return !expJunk(x); }); localStorage.setItem("tk_exp", JSON.stringify(EXP)); }
 function saveExp() { localStorage.setItem("tk_exp", JSON.stringify(EXP)); }
 var rate = parseFloat(localStorage.getItem("tk_rate")) || 8.43;
 
@@ -4124,6 +4123,18 @@ function shMApply(n, items) {
   shIds(n);
   var a = shArr(n) || [], syn = shMap("syn2", n), del = shMap("del", n), byId = {}, changed = false, x = SH_X[n] || {};
   a.forEach(function (it) { if (it && it._i) byId[it._i] = it; });
+  if (n === "exp" && !localStorage.getItem("tk_exp_rest_" + shRK)) {
+    var best = {};
+    Object.keys(items).forEach(function (id) {
+      var r = items[id]; if (!r || r.del || !r.j || r.ac !== shAcc() || byId[id]) return;
+      try { var it = JSON.parse(r.j); } catch (e) { return; }
+      if (it.n !== "여권" && it.n !== "여권사진") return;
+      if (a.some(function (q) { return q && q.n === it.n; })) return;
+      var b = best[it.n]; if (!b || (!!it.done > !!b.it.done) || (!!it.done === !!b.it.done && (r.t || 0) > (b.r.t || 0))) best[it.n] = { id: id, it: it, r: r };
+    });
+    Object.keys(best).forEach(function (k) { var b = best[k], it = b.it; if (b.r.x) { try { Object.assign(it, JSON.parse(b.r.x)); } catch (e) {} } it._i = b.id; a.unshift(it); byId[b.id] = it; delete del[b.id]; syn[b.id] = b.r.j; changed = true; });
+    _lsSet.call(localStorage, "tk_exp_rest_" + shRK, "1");
+  }
   Object.keys(items).sort(function (p, q) { return (items[p].t || 0) - (items[q].t || 0); }).forEach(function (id) {
     var r = items[id]; if (!r) return;
     if ((n === "tips" || n === "places" || n === "exp") && r.ac && r.ac === shAcc()) return;
