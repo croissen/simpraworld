@@ -281,3 +281,11 @@ b { color: #8a5a12; }
 .home-grid { flex-direction: column; align-items: center; gap: 4px; }
 .home-tile, .home-tile:active { width: 100%; max-width: 420px; }
 @media (min-width: 700px) { .home-tile { width: 100%; max-width: 420px; } .home-tile .home-lb { font-size: 19px; } }
+
+/* 홈 메뉴: 위 세 개는 한 줄씩, 어둠의 선물·장신구 / 공략·조합은 두 개씩. 여백 줄임 */
+.home-grid { flex-direction: row; flex-wrap: wrap; justify-content: center; align-items: flex-start; gap: 0; padding-top: 4px; }
+.home-tile, .home-tile:active { width: 100%; max-width: 420px; padding: 0; }
+.home-tile.half, .home-tile.half:active { width: 50%; max-width: 210px; }
+.home-tile.half .home-lb { font-size: 14px; letter-spacing: 0; }
+@media (min-width: 700px) { .home-tile { width: 100%; max-width: 420px; } .home-tile.half { width: 50%; max-width: 210px; } .home-tile.half .home-lb { font-size: 15px; } }
+.home-grid::after { content: ""; }

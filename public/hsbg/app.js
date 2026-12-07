@@ -628,12 +628,12 @@
 
   var curTab = 'home', lastGuideKey = null;
   var MENU = [
-    ['heroes', '영웅'], ['minions', '카드'], ['timewarp', '시간왜곡'], ['darkgifts', '어둠의 선물'],
-    ['trinkets', '장신구'], ['comps', '조합'], ['guides', '공략']
+    ['heroes', '영웅'], ['minions', '카드'], ['timewarp', '시간왜곡'],
+    ['darkgifts', '어둠의 선물', 1], ['trinkets', '장신구', 1], ['guides', '공략', 1], ['comps', '조합', 1]
   ];
   function renderHome() {
     $('#v-home').innerHTML = '<div class="home-grid">' + MENU.map(function (m) {
-      return '<button class="home-tile" data-tab="' + m[0] + '"><img class="home-plq" src="plaque.svg" alt=""><span class="home-lb">' + m[1] + '</span></button>';
+      return '<button class="home-tile' + (m[2] ? ' half' : '') + '" data-tab="' + m[0] + '"><img class="home-plq" src="plaque.svg" alt=""><span class="home-lb">' + m[1] + '</span></button>';
     }).join('') + '</div>';
   }
   function syncGoldTg() {
@@ -645,7 +645,7 @@
     curTab = tab;
     syncGoldTg();
     var mi = MENU.filter(function (m) { return m[0] === tab; })[0];
-    $('#brand-t').textContent = mi ? mi[1] : '전장 노트';
+    $('#brand-t').textContent = mi ? mi[1] : '전장노트';
     $('#home-btn').style.display = tab === 'home' ? 'none' : 'flex';
     document.documentElement.classList.toggle('home-on', tab === 'home');
     document.documentElement.classList.add('parch');
