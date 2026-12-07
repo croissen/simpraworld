@@ -629,7 +629,7 @@
   var curTab = 'home', lastGuideKey = null;
   var MENU = [
     ['heroes', '영웅'], ['minions', '카드'], ['timewarp', '시간왜곡'],
-    ['darkgifts', '어둠의 선물', 1], ['trinkets', '장신구', 1], ['guides', '공략', 1], ['comps', '조합', 1]
+    ['darkgifts', '어둠의 선물'], ['trinkets', '장신구'], ['guides', '공략'], ['comps', '조합']
   ];
   function renderHome() {
     $('#v-home').innerHTML = '<div class="home-grid">' + MENU.map(function (m) {
