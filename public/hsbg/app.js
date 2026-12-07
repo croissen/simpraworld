@@ -14,6 +14,10 @@
   D.heroes.forEach(function (c) { c.kind = 'h'; byId[c.id] = c; });
   D.timewarp = D.timewarp || [];
   D.timewarp.forEach(function (c) { c.kind = c.k0; byId[c.id] = c; });
+  D.trinkets = D.trinkets || [];
+  D.trinkets.forEach(function (c) { c.kind = 'tr'; byId[c.id] = c; });
+  D.darkgifts = D.darkgifts || [];
+  D.darkgifts.forEach(function (c) { c.kind = 'dg'; byId[c.id] = c; });
 
   // 실제 등장 종족만 칩으로
   var raceSeen = {};
@@ -29,7 +33,7 @@
 
   function imgOf(c, big) {
     if (c.kind === 'h' && c.im) return c.im;
-    if ((c.kind === 'm' || c.kind === 's') && c.im) return c.im;
+    if (c.im) return c.im;
     if (c.kind === 'm') return ART + 'bgs/latest/koKR/256x/' + c.id + '.png';
     return ART + 'render/latest/koKR/256x/' + c.id + '.png';
   }
@@ -112,7 +116,9 @@
     minions: { q: '', tier: 0, race: '', kw: '', duo: false, duoOnly: false, gold: false },
     spells: { q: '', tier: 0 },
     heroes: { q: '' },
-    timewarp: { q: '', tier: 0, race: '', kw: '' }
+    timewarp: { q: '', tier: 0, race: '', kw: '' },
+    trinkets: { q: '', tier: 0 },
+    darkgifts: { q: '' }
   };
 
   function matchQ(c, q) {
@@ -187,6 +193,13 @@
         if (f.kw && plain(c.x).indexOf(f.kw) < 0) return false;
         return matchQ(c, f.q);
       });
+    } else if (tab === 'trinkets') {
+      top += '<div class="fsel-row">' +
+        selHtml('tier', '종류', [['', '하급·상급'], ['1', '하급 장신구'], ['2', '상급 장신구']], f.tier ? String(f.tier) : '') +
+        '</div>';
+      list = D.trinkets.filter(function (c) { return (!f.tier || c.t === f.tier) && matchQ(c, f.q); });
+    } else if (tab === 'darkgifts') {
+      list = D.darkgifts.filter(function (c) { return matchQ(c, f.q); });
     } else if (tab === 'spells') {
       top += chipsHtml('tier', tierItems(6), f.tier);
       list = D.spells.filter(function (c) { return (!f.tier || c.t === f.tier) && matchQ(c, f.q); });
@@ -197,6 +210,18 @@
       ? '<div class="hgrid">' + list.map(function (c) {
           return '<button class="hcell" data-open="' + c.id + '"><span class="hpic"><img loading="lazy" data-id="' + c.id + '" src="' + imgOf(c) + '"></span><span class="hname">' + esc(c.n) + '</span></button>';
         }).join('') + '</div>'
+      : tab === 'darkgifts'
+      ? '<div class="dg-list">' + list.map(function (c) {
+          return '<div class="dg-row"><b>' + esc(c.n) + '</b><span>' + safeHtml(c.x) + '</span></div>';
+        }).join('') + '</div>'
+      : tab === 'trinkets'
+      ? [1, 2].map(function (lv) {
+          var cs = list.filter(function (c) { return c.t === lv; });
+          if (!cs.length) return '';
+          return '<div class="tier-h"><span>' + (lv === 1 ? '하급' : '상급') + ' 장신구</span></div><div class="cgrid">' + cs.map(function (c) {
+            return '<button class="ccell" data-open="' + c.id + '">' + cardBox(c) + (c.duo ? '<span class="duo-badge">D</span>' : '') + '</button>';
+          }).join('') + '</div>';
+        }).join('')
       : tierGrid(list, tab === 'timewarp' ? '시간왜곡' : '선술집'));
     if (tab === 'heroes') setTimeout(function () { list.forEach(function (c) { preload(heroImgs(c)); }); }, 300);
     if (listOnly) { el.querySelector('.browse-res').innerHTML = listHtml; return; }
@@ -276,7 +301,7 @@
     } else if (c.kind === 's') {
       meta = c.t + '성 주문 · 비용 ' + c.c;
       text = '<div class="detail-text">' + safeHtml(c.x) + '</div>';
-    } else {
+    } else if (c.kind === 'h') {
       var hpImg = c.hpim || (c.hpid ? ART + 'render/latest/koKR/256x/' + c.hpid + '.png' : '');
       var bdImg = c.bd ? (c.bd.im || ART + 'bgs/latest/koKR/256x/' + c.bd.id + '.png') : '';
       showDetail('<div class="hero-detail"><span class="hero-pic"><img src="' + c.im + '"></span>' +

@@ -215,3 +215,13 @@ textarea.memo { border-bottom: 1px dashed #5a4a3a; }
 /* 위치 보정 전에는 안 보이게 (자리 이동 깜빡임 방지) */
 .cbox img { visibility: hidden; }
 .cbox img.fit { visibility: visible; }
+
+/* 탭이 많아져서 좁은 화면에선 가로로 밀어서 보기 */
+#tabs { overflow-x: auto; scrollbar-width: none; }
+#tabs::-webkit-scrollbar { display: none; }
+#tabs button { flex: 1 0 auto; padding-left: 10px; padding-right: 10px; white-space: nowrap; }
+
+/* 어둠의 선물: 효과만 목록으로 */
+.dg-list { display: flex; flex-direction: column; gap: 6px; }
+.dg-row { background: #221c18; border: 1px solid #3a2f27; border-radius: 8px; padding: 10px 12px; font-size: 14px; line-height: 1.5; color: #e8ddd0; }
+.dg-row b { display: block; color: #f3c969; margin-bottom: 2px; }
