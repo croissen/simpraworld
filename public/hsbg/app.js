@@ -648,6 +648,7 @@
     var mi = MENU.filter(function (m) { return m[0] === tab; })[0];
     $('#brand').textContent = mi ? mi[1] : '전장 노트';
     $('#home-btn').style.display = tab === 'home' ? 'none' : 'flex';
+    document.body.classList.toggle('home-on', tab === 'home');
     document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('on', v.id === 'v-' + tab); });
     if (tab === 'home') { if (!$('#v-home').innerHTML) renderHome(); }
     else if (tab === 'comps') showComps();
