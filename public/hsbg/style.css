@@ -224,7 +224,7 @@ textarea.memo { border-bottom: 1px dashed #5a4a3a; }
 /* 어둠의 선물: 효과만 목록으로 */
 .dg-list { display: flex; flex-direction: column; gap: 6px; }
 .dg-row { background: #221c18; border: 1px solid #3a2f27; border-radius: 8px; padding: 10px 12px; font-size: 14px; line-height: 1.5; color: #e8ddd0; }
-.dg-row b { display: block; color: #f3c969; margin-bottom: 2px; }
+.dg-row .dg-name { display: block; color: #f3c969; margin-bottom: 2px; }
 
 /* 홈: 아이콘 바둑판 */
 .brand-row { justify-content: flex-start; min-height: 52px; }

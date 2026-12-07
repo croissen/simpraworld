@@ -212,7 +212,7 @@
         }).join('') + '</div>'
       : tab === 'darkgifts'
       ? '<div class="dg-list">' + list.map(function (c) {
-          return '<div class="dg-row"><b>' + esc(c.n) + '</b><span>' + safeHtml(c.x) + '</span></div>';
+          return '<div class="dg-row"><b class="dg-name">' + esc(c.n) + '</b><span>' + safeHtml(c.x) + '</span></div>';
         }).join('') + '</div>'
       : tab === 'trinkets'
       ? [1, 2].map(function (lv) {
