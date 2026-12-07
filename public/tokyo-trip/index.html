@@ -4233,8 +4233,16 @@ function shMeVal() { var o = Object.assign({}, shMeSrv); SH_ME.forEach(function 
 function shMePush() {
   _lsSet.call(localStorage, "tk_me_t", String(Date.now()));
   clearTimeout(shMeT);
-  shMeT = setTimeout(function () { if (shMeDoc) shMeDoc.set({ v: shMeVal(), by: SH_DEV, t: +localStorage.getItem("tk_me_t") }); }, 700);
+  shMeT = setTimeout(shMeFlush, 700);
 }
+function shMeFlush() {
+  clearTimeout(shMeT); shMeT = null;
+  if (!shMeDoc) return Promise.resolve();
+  var v = shMeVal(); try { shMeSrv = JSON.parse(v); } catch (e) {}
+  var w = shMeDoc.set({ v: v, by: SH_DEV, t: +localStorage.getItem("tk_me_t") }).catch(function () {});
+  return Promise.race([w, new Promise(function (r) { setTimeout(r, 3000); })]);
+}
+function shReload() { (shMeT ? shMeFlush() : Promise.resolve()).then(function () { location.reload(); }); }
 function shMeApply(d) {
   if (shEditing()) { shMePend = d; return; }
   var o = {}; try { o = JSON.parse(d.v || "{}"); } catch (e) { return; }
@@ -4430,7 +4438,7 @@ function shView(id, kd) {
         localStorage.setItem("tk_exp", ev); EXP = JSON.parse(ev); renderAll();
       } else {
         if (o["m" + dn]) localStorage.setItem("tk_memo3_" + dn, o["m" + dn]);
-        setTimeout(function () { location.reload(); }, 300);
+        shReload();
       }
       $("fv").style.display = "none";
     };
@@ -4491,7 +4499,7 @@ if (SH.on && SH.id && SH.pw) shStart(false);
       _lsSet.call(localStorage, "tk_cnt_ver", String(c.ver));
       var a = document.activeElement;
       if (a && (a.isContentEditable || /^(INPUT|TEXTAREA)$/.test(a.tagName))) return;
-      location.reload();
+      if (typeof shReload === "function") shReload(); else location.reload();
     });
   }).catch(function () {}); };
   cntPull(false);
