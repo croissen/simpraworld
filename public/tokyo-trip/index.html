@@ -4228,8 +4228,8 @@ function shClean() {
   return shDb.collection("trips").where("last", "<", Date.now() - SH_TTL).get()
     .then(function (q) { return Promise.all(q.docs.map(function (x) { return shWipe(x.ref); })); }).catch(function () {});
 }
-var SH_ME = ["tk_memo3_1", "tk_memo3_2", "tk_memo3_3", "tk_memo3_4", "tk_chk2", "tk_chk_title", "tk_note", "tk_places", "tk_budget", "tk_tips3", "tk_ph", "tk_exp"], shMeT = null, shMeDoc = null, shMePend = null;
-function shMeVal() { var o = {}; SH_ME.forEach(function (k) { var v = localStorage.getItem(k); if (v != null) o[k] = v; }); return JSON.stringify(o); }
+var SH_ME = ["tk_memo3_1", "tk_memo3_2", "tk_memo3_3", "tk_memo3_4", "tk_chk2", "tk_chk_title", "tk_note", "tk_places", "tk_budget", "tk_tips3", "tk_ph", "tk_exp"], shMeT = null, shMeDoc = null, shMePend = null, shMeSrv = {};
+function shMeVal() { var o = Object.assign({}, shMeSrv); SH_ME.forEach(function (k) { var v = localStorage.getItem(k); if (v != null) o[k] = v; }); return JSON.stringify(o); }
 function shMePush() {
   _lsSet.call(localStorage, "tk_me_t", String(Date.now()));
   clearTimeout(shMeT);
@@ -4238,6 +4238,7 @@ function shMePush() {
 function shMeApply(d) {
   if (shEditing()) { shMePend = d; return; }
   var o = {}; try { o = JSON.parse(d.v || "{}"); } catch (e) { return; }
+  shMeSrv = o;
   var ch = false;
   SH_ME.forEach(function (k) { if (o[k] != null && localStorage.getItem(k) !== o[k]) { _lsSet.call(localStorage, k, o[k]); ch = true; } });
   _lsSet.call(localStorage, "tk_me_t", String(d.t || Date.now()));
@@ -4259,6 +4260,7 @@ function shMeStart(root) {
     _lsSet.call(localStorage, "tk_me_acc", mid);
     shMeDoc = md;
     var x = d.exists ? d.data() : null, lt = +(localStorage.getItem("tk_me_t") || 0), ik = "tk_me_init_" + shRK;
+    if (x) { try { shMeSrv = JSON.parse(x.v || "{}"); } catch (e) {} }
     if (x && x.by !== SH_DEV && !localStorage.getItem(ik)) {
       if (!confirm("먼저 연결된 '" + (SH.name || "") + "'님의 데이터로 연동하시겠습니까?")) {
         shStop(); SH.on = false; _lsSet.call(localStorage, "tk_share", JSON.stringify(SH)); shDraw(); return;
@@ -4266,8 +4268,8 @@ function shMeStart(root) {
       _lsSet.call(localStorage, ik, "1"); _lsSet.call(localStorage, "tk_me_done", "1"); shMeApply(x);
       if (localStorage.getItem("tk_me_done") === "1") { localStorage.removeItem("tk_me_done"); alert("계정연동이 완료되었습니다"); }
     }
-    else if (x && x.by !== SH_DEV && (x.t || 0) > lt) shMeApply(x);
-    else if (!x || x.v !== shMeVal()) shMeDoc.set({ v: shMeVal(), by: SH_DEV, t: lt || Date.now() });
+    else if (x) shMeApply(x);
+    else shMeDoc.set({ v: shMeVal(), by: SH_DEV, t: lt || Date.now() });
     _lsSet.call(localStorage, "tk_me_init_" + shRK, "1");
     if (!shMeDoc) return;
     shUnsub.push(shMeDoc.onSnapshot(function (s) { var y = s.data(); if (y && y.by !== SH_DEV && (y.t || 0) > +(localStorage.getItem("tk_me_t") || 0)) shMeApply(y); }));
