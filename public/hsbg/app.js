@@ -629,8 +629,24 @@
   var curTab = 'home', lastGuideKey = null;
   var MENU = [
     ['heroes', '영웅'], ['minions', '카드'], ['timewarp', '시간왜곡'],
-    ['darkgifts', '어둠의 선물'], ['trinkets', '장신구'], ['guides', '공략'], ['comps', '조합']
+    ['darkgifts', '어둠의 선물'], ['trinkets', '장신구'], ['comps', '조합'], ['guides', '공략']
   ];
+  // 홈 메뉴 7개가 스크롤 없이 화면 높이에 딱 맞게 칸을 나눔
+  function fitHome() {
+    var g = document.querySelector('#v-home .home-grid'); if (!g || !g.offsetParent) return;
+    var avail = window.innerHeight - document.getElementById('top').offsetHeight - 24;
+    var h = Math.max(48, Math.min(96, Math.floor(avail / MENU.length)));
+    var w = Math.min(g.clientWidth, 400);
+    g.querySelectorAll('.home-tile').forEach(function (t) {
+      t.style.height = h + 'px';
+      var img = t.querySelector('.home-plq');
+      // 그림(320x82)의 위아래 빈칸을 빼고 칸 높이에 맞춤
+      var ih = Math.min(h * 1.3, w * 82 / 320);
+      img.style.height = ih + 'px'; img.style.width = (ih * 320 / 82) + 'px';
+      t.querySelector('.home-lb').style.fontSize = Math.max(13, Math.min(18, Math.round(ih * 0.2))) + 'px';
+    });
+  }
+  window.addEventListener('resize', fitHome);
   function renderHome() {
     $('#v-home').innerHTML = '<div class="home-grid">' + MENU.map(function (m) {
       return '<button class="home-tile' + (m[2] ? ' half' : '') + '" data-tab="' + m[0] + '"><img class="home-plq" src="plaque.svg" alt=""><span class="home-lb">' + m[1] + '</span></button>';
@@ -650,7 +666,7 @@
     document.documentElement.classList.toggle('home-on', tab === 'home');
     document.documentElement.classList.add('parch');
     document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('on', v.id === 'v-' + tab); });
-    if (tab === 'home') { if (!$('#v-home').innerHTML) renderHome(); }
+    if (tab === 'home') { if (!$('#v-home').innerHTML) renderHome(); fitHome(); }
     else if (tab === 'comps') showComps();
     else if (tab === 'guides') {
       // 같은 화면이면 다시 그리지 않음

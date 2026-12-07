@@ -295,3 +295,8 @@ b { color: #8a5a12; }
 #v-home .home-tile, #v-home .home-tile.half { display: block; width: 100%; max-width: 360px; height: auto; padding: 0; margin: -10px 0; }
 #v-home .home-tile:first-child { margin-top: -4px; }
 #v-home .home-tile .home-lb { font-size: 16px; letter-spacing: 1px; }
+
+/* 홈 메뉴: 칸 높이는 화면에 맞춰 계산(fitHome), 그림은 칸 가운데 */
+#v-home .home-tile, #v-home .home-tile.half, #v-home .home-tile:first-child { display: flex; align-items: center; justify-content: center; width: 100%; max-width: 100%; margin: 0; padding: 0; overflow: visible; }
+#v-home .home-plq { flex: 0 0 auto; max-width: none; }
+#v-home .home-grid { padding-top: 12px; }
