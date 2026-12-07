@@ -300,3 +300,7 @@ b { color: #8a5a12; }
 #v-home .home-tile, #v-home .home-tile.half, #v-home .home-tile:first-child { display: flex; align-items: center; justify-content: center; width: 100%; max-width: 100%; margin: 0; padding: 0; overflow: visible; }
 #v-home .home-plq { flex: 0 0 auto; max-width: none; }
 #v-home .home-grid { padding-top: 12px; }
+
+/* 홈: 커질 때 스크롤바 생기지 않게 */
+html.home-on, html.home-on body { overflow: hidden; }
+#v-home { overflow: hidden; }
