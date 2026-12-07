@@ -254,3 +254,9 @@ html.home-on #main { background: none; }
 .home-tile { padding: 4px; background: none; border: 0; border-radius: 0; transition: transform 0.15s ease; }
 .home-tile:active { background: none; filter: none; transform: scale(1.1); }
 @media (hover: hover) { .home-tile:hover { transform: scale(1.1); } }
+
+/* 홈: 위 제목줄까지 전부 양피지, 화면 끝까지 */
+html.home-on { min-height: 100%; background-color: #e9dcc0; }
+html.home-on body { min-height: 100%; background-color: #e9dcc0; }
+html.home-on #top { background: transparent; border-bottom-color: #c9b48c; }
+html.home-on .brand { color: #614326; }
