@@ -628,9 +628,8 @@
 
   var curTab = 'home', lastGuideKey = null;
   var MENU = [
-    ['guides', '공략', '📖'], ['comps', '조합', '🧩'], ['minions', '카드', '🃏'],
-    ['timewarp', '시간왜곡', '⏳'], ['trinkets', '장신구', '💍'], ['darkgifts', '어둠의 선물', '🎁'],
-    ['heroes', '영웅', '👑']
+    ['heroes', '영웅'], ['minions', '카드'], ['timewarp', '시간왜곡'], ['darkgifts', '어둠의 선물'],
+    ['trinkets', '장신구'], ['comps', '조합'], ['guides', '공략']
   ];
   function renderHome() {
     $('#v-home').innerHTML = '<div class="home-grid">' + MENU.map(function (m) {
@@ -649,6 +648,7 @@
     $('#brand-t').textContent = mi ? mi[1] : '전장 노트';
     $('#home-btn').style.display = tab === 'home' ? 'none' : 'flex';
     document.documentElement.classList.toggle('home-on', tab === 'home');
+    document.documentElement.classList.add('parch');
     document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('on', v.id === 'v-' + tab); });
     if (tab === 'home') { if (!$('#v-home').innerHTML) renderHome(); }
     else if (tab === 'comps') showComps();

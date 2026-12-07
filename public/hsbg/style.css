@@ -264,3 +264,20 @@ html.home-on .brand { text-align: center; padding-left: 16px; padding-right: 16p
 .brand-logo { display: none; }
 html.home-on .brand { display: flex; align-items: center; justify-content: center; gap: 6px; }
 html.home-on .brand-logo { display: block; width: 28px; height: 33px; }
+
+/* ===== 앱 전체 양피지 ===== */
+html, body, html.home-on, html.home-on body { background: #e9dcc0 url("https://d39zum0jwvcigt.cloudfront.net/images/ui/parchment-f5126a8249a32eb235b139078b4cc13b5fb9d2c29b0e825569312681123d721a1f2e1addb4bad78f979933e561361e2ee2c5f5881ab4fef5385c66c6276c3b44.jpg") center top / 100% auto repeat-y; background-color: #e9dcc0; min-height: 100%; }
+body { color: #3a2a1a; }
+#top, html.home-on #top { background: #e9dcc0 url("https://d39zum0jwvcigt.cloudfront.net/images/ui/parchment-f5126a8249a32eb235b139078b4cc13b5fb9d2c29b0e825569312681123d721a1f2e1addb4bad78f979933e561361e2ee2c5f5881ab4fef5385c66c6276c3b44.jpg") center top / 100% auto; border-bottom: 1px solid #c9b48c; }
+.brand, html.home-on .brand { color: #614326; }
+.home-btn { color: #614326; }
+b { color: #8a5a12; }
+/* 어두운 상자 안은 밝은 글씨 그대로 */
+.row, .comp-card, .search, .chip, .btn.ghost, .edit-btn, .detail-text, .dg-row, .sheet-box, .peek-box, .sec-h .add, .slot .mv button, .fsel select, .gold-tg { color: #eee6d8; }
+.row b, .comp-card b, .detail-text b, .dg-row b, .sheet-box b, .peek-box b { color: #f3c969; }
+.count { color: #614326; }
+
+/* 홈 메뉴: 한 줄에 하나씩 (PC도 같음) */
+.home-grid { flex-direction: column; align-items: center; gap: 4px; }
+.home-tile, .home-tile:active { width: 100%; max-width: 420px; }
+@media (min-width: 700px) { .home-tile { width: 100%; max-width: 420px; } .home-tile .home-lb { font-size: 19px; } }
