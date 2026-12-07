@@ -248,8 +248,8 @@ textarea.memo { border-bottom: 1px dashed #5a4a3a; }
 @media (min-width: 700px) { .home-tile { width: calc((100% - 20px) / 3); height: auto; } .home-tile .home-lb { font-size: 19px; } }
 
 /* 홈: 화면 전체를 양피지로, 메뉴는 제목판만 (상자 없음), 누르거나 올리면 커짐 */
-body.home-on { background: #e9dcc0 url("https://d39zum0jwvcigt.cloudfront.net/images/ui/parchment-f5126a8249a32eb235b139078b4cc13b5fb9d2c29b0e825569312681123d721a1f2e1addb4bad78f979933e561361e2ee2c5f5881ab4fef5385c66c6276c3b44.jpg") center top / 100% auto repeat-y; }
-body.home-on #main { background: none; }
+html.home-on, html.home-on body { background: #e9dcc0 url("https://d39zum0jwvcigt.cloudfront.net/images/ui/parchment-f5126a8249a32eb235b139078b4cc13b5fb9d2c29b0e825569312681123d721a1f2e1addb4bad78f979933e561361e2ee2c5f5881ab4fef5385c66c6276c3b44.jpg") center top / 100% auto repeat-y; }
+html.home-on #main { background: none; }
 .home-grid { gap: 6px; padding-top: 16px; }
 .home-tile { padding: 4px; background: none; border: 0; border-radius: 0; transition: transform 0.15s ease; }
 .home-tile:active { background: none; filter: none; transform: scale(1.1); }
