@@ -261,3 +261,6 @@ html.home-on body { min-height: 100%; background-color: #e9dcc0; }
 html.home-on #top { background: transparent; border-bottom-color: #c9b48c; }
 html.home-on .brand { color: #614326; }
 html.home-on .brand { text-align: center; padding-left: 16px; padding-right: 16px; }
+.brand-logo { display: none; }
+html.home-on .brand { display: flex; align-items: center; justify-content: center; gap: 6px; }
+html.home-on .brand-logo { display: block; width: 28px; height: 33px; }
