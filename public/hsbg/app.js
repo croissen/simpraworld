@@ -626,7 +626,17 @@
     });
   }
 
-  var curTab = 'comps', lastGuideKey = null;
+  var curTab = 'home', lastGuideKey = null;
+  var MENU = [
+    ['guides', '공략', '📖'], ['comps', '조합', '🧩'], ['minions', '카드', '🃏'],
+    ['timewarp', '시간왜곡', '⏳'], ['trinkets', '장신구', '💍'], ['darkgifts', '어둠의 선물', '🎁'],
+    ['heroes', '영웅', '👑']
+  ];
+  function renderHome() {
+    $('#v-home').innerHTML = '<div class="home-grid">' + MENU.map(function (m) {
+      return '<button class="home-tile" data-tab="' + m[0] + '"><span class="home-ic">' + m[2] + '</span><span class="home-lb">' + m[1] + '</span></button>';
+    }).join('') + '</div>';
+  }
   function syncGoldTg() {
     var g = document.getElementById('gold-tg');
     g.classList.toggle('on', !!filt.minions.gold);
@@ -635,9 +645,12 @@
   function setTab(tab) {
     curTab = tab;
     syncGoldTg();
-    document.querySelectorAll('#tabs button').forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-tab') === tab); });
+    var mi = MENU.filter(function (m) { return m[0] === tab; })[0];
+    $('#brand').textContent = mi ? mi[1] : '전장 노트';
+    $('#home-btn').style.display = tab === 'home' ? 'none' : 'flex';
     document.querySelectorAll('.view').forEach(function (v) { v.classList.toggle('on', v.id === 'v-' + tab); });
-    if (tab === 'comps') showComps();
+    if (tab === 'home') { if (!$('#v-home').innerHTML) renderHome(); }
+    else if (tab === 'comps') showComps();
     else if (tab === 'guides') {
       // 같은 화면이면 다시 그리지 않음
       var gk = curGuide ? curGuide.id : '_list';
@@ -655,7 +668,7 @@
     if (t.classList.contains('sheet-bg') || t.hasAttribute('data-close')) { closeSheet(); return; }
     var inPick = !!t.closest('#pick-area');
 
-    if (t.hasAttribute('data-tab') && t.parentNode.id === 'tabs') { setTab(t.getAttribute('data-tab')); return; }
+    if (t.hasAttribute('data-tab') && !t.closest('.browse-top')) { setTab(t.getAttribute('data-tab')); return; }
 
     if (t.id === 'gold-tg') {
       filt.minions.gold = !filt.minions.gold;
@@ -775,7 +788,7 @@
   (function restoreView() {
     var v = null;
     try { v = JSON.parse(localStorage.getItem(VIEW_KEY) || 'null'); } catch (e) {}
-    if (!v || !v.tab || !document.getElementById('v-' + v.tab)) { renderCompList(); return; }
+    if (!v || !v.tab || !document.getElementById('v-' + v.tab)) { setTab('home'); return; }
     if (v.filt) Object.keys(filt).forEach(function (k) { if (v.filt[k]) Object.keys(filt[k]).forEach(function (f) { if (f in v.filt[k]) filt[k][f] = v.filt[k][f]; }); });
     if (v.comp) { curComp = findComp(v.comp); editing = !!(curComp && v.editing); }
     if (v.guide) curGuide = G.list.concat(G.systems || []).filter(function (g) { return g.id === v.guide; })[0] || null;
