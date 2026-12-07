@@ -634,7 +634,7 @@
   ];
   function renderHome() {
     $('#v-home').innerHTML = '<div class="home-grid">' + MENU.map(function (m) {
-      return '<button class="home-tile" data-tab="' + m[0] + '"><span class="home-ic">' + m[2] + '</span><span class="home-lb">' + m[1] + '</span></button>';
+      return '<button class="home-tile" data-tab="' + m[0] + '"><img class="home-plq" src="plaque.svg" alt=""><span class="home-lb">' + m[1] + '</span></button>';
     }).join('') + '</div>';
   }
   function syncGoldTg() {
