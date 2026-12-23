@@ -1,0 +1,12 @@
+﻿{
+  "name": "메아리",
+  "short_name": "메아리",
+  "description": "어디선가 나를 찾는 목소리",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#150f22",
+  "theme_color": "#1b132d",
+  "icons": [
+    { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
