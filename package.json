@@ -10,7 +10,8 @@
     "app:sync": "node scripts/build-app.mjs && cap sync android",
     "apk": "node scripts/build-apk.mjs",
     "preview": "vite preview",
-    "deploy": "node scripts/deploy.mjs"
+    "deploy": "node scripts/deploy.mjs",
+    "release": "node scripts/release-app.mjs"
   },
   "dependencies": {
     "@capacitor-community/media": "^9.1.0",
