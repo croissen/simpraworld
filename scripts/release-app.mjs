@@ -1,5 +1,5 @@
 // 자료실(simpraworld.com/downloads)에 앱을 올린다. 같은 이름으로 덮어써서 파일이 쌓이지 않는다.
-// 사용: npm run release -- cheongyak
+// 사용: npm run release -- cheongyak (또는 simprawallet)
 import { execFileSync } from 'node:child_process'
 import { copyFileSync, existsSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
@@ -9,6 +9,7 @@ import path from 'node:path'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const APPS = {
   cheongyak: { name: '청약 알림', apk: '../cheongyak/apk/cheongyak.apk', icon: 'cheongyak.svg' },
+  simprawallet: { name: 'SimpraWallet', apk: '../simprawallet/simprawallet.apk', icon: 'simprawallet.svg' },
 }
 const id = process.argv[2], app = APPS[id]
 if (!app) { console.error('앱 이름: ' + Object.keys(APPS).join(', ')); process.exit(1) }
